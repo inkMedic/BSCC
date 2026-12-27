@@ -93,11 +93,14 @@ class SoloProgressSync(Strict):
     progress: SoloProgress
 
 
+ENGINE_BUILD = 23106
+
+
 class Compatibility(Strict):
-    engine_build: int = 23079
+    engine_build: int = ENGINE_BUILD
     scene_protocol: int = 57
     community_protocol: Literal[1] = 1
-    assets: str = Field(default='23079', min_length=1, max_length=128)
+    assets: str = Field(default=str(ENGINE_BUILD), min_length=1, max_length=128)
 
 
 class Purchase(Strict):

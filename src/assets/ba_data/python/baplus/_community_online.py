@@ -10,12 +10,16 @@ import urllib.parse
 from dataclasses import dataclass
 
 import babase
+from baenv import TARGET_BALLISTICA_BUILD
 import _baplus
 from baplus._community import CommunityPlusAppSubsystem, OfflineAccounts
 from baplus._community_http import Transport, CommunityError
 from baplus import _community_progress as solo
 
-COMPATIBILITY = dict(engine_build=23079, scene_protocol=57, community_protocol=1, assets='23079')
+COMPATIBILITY = dict(
+    engine_build=TARGET_BALLISTICA_BUILD, scene_protocol=57,
+    community_protocol=1, assets=str(TARGET_BALLISTICA_BUILD),
+)
 
 
 @dataclass(frozen=True)
@@ -327,7 +331,7 @@ class CommunityOnlinePlus(CommunityPlusAppSubsystem):
             league_type=league['tier'][0].lower() if league['games'] else '', league_number=1 if league['games'] else -1,
             league_rank=league.get('rank') or -1, achievements_percent_text='', level_text=str(points // 100 + 1),
             xp_text=f'{points % 100}/100', inbox_count=state.get('inbox_count', 0), inbox_count_is_max=False,
-            inbox_announce_text='有待领取的奖励' if state.get('inbox_count') else '', store_style='')
+            inbox_announce_text='有待领取的奖励' if state.get('inbox_count') else '')
         for i in range(4):
             values[f'chest_{i}_appearance'] = ''
             for key in ('create_time', 'unlock_time', 'ad_allow_time'):
@@ -341,6 +345,7 @@ class CommunityOnlinePlus(CommunityPlusAppSubsystem):
             values[f'chest_{i}_unlock_tokens'] = chest['unlock_tokens']
         classic.chest_dock_full = len(state.get('chests', [])) == 4
         _baclassic.set_root_ui_account_values(**values)
+        _baclassic.set_root_ui_store_decoration(depiction='')
         _baclassic.set_have_live_account_values(True)
 
     def _accept(self, result):
@@ -450,6 +455,12 @@ class CommunityOnlinePlus(CommunityPlusAppSubsystem):
                     self.apply_economy(state)
             babase.pushcall(apply, from_other_thread=True)
         return result
+
+    def query_servers(self, callback):
+        # During a rolling update, the directory's defaults may differ
+        # from the tuple this build sends when it joins.
+        query = urllib.parse.urlencode(COMPATIBILITY)
+        self.request('GET', '/v1/servers?' + query, None, callback)
 
     def prepare_join(self, server, callback):
         self.cancel_join()

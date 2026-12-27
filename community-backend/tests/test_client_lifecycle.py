@@ -1,12 +1,100 @@
 """Explicit engine/transport fixtures for worker scheduling and cancellation."""
 import importlib.util
 import queue
+import re
 import sys
 import threading
 import time
 import types
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from urllib.parse import parse_qsl, urlsplit
+
+import pytest
+
+from community_backend.schemas import Compatibility
+
+
+PYTHON = Path(__file__).resolve().parents[2] / 'src/assets/ba_data/python'
+
+
+@pytest.fixture(autouse=True)
+def engine_build(monkeypatch):
+    # The backend also supports Python 3.13, which cannot import the
+    # engine's Python 3.14 modules with deferred type annotations.
+    source = (PYTHON / 'baenv.py').read_text(encoding='utf-8')
+    match = re.search(r'^TARGET_BALLISTICA_BUILD = (\d+)$', source, re.MULTILINE)
+    assert match is not None
+    env = types.SimpleNamespace(TARGET_BALLISTICA_BUILD=int(match[1]))
+    monkeypatch.setitem(sys.modules, 'baenv', env)
+
+
+def test_directory_join_and_account_ui():
+    package = types.ModuleType('baplus')
+    package.__path__ = [str(PYTHON / 'baplus')]
+    native = Mock()
+    classic = types.SimpleNamespace()
+    app = types.SimpleNamespace(config={'Player Profiles': {}}, classic=classic)
+    modules = {
+        'babase': types.SimpleNamespace(app=app),
+        '_baclassic': native,
+        '_baplus': types.ModuleType('_baplus'),
+        'baplus': package,
+        'baplus._community': types.SimpleNamespace(
+            CommunityPlusAppSubsystem=object, OfflineAccounts=object),
+    }
+    with patch.dict(sys.modules, modules):
+        from baplus._community_online import CommunityOnlinePlus
+
+        plus = CommunityOnlinePlus.__new__(CommunityOnlinePlus)
+        plus._join_generation = 0
+        plus.request = Mock()
+        plus.query_servers(None)
+        url = urlsplit(plus.request.call_args.args[1])
+        assert url.path == '/v1/servers'
+        compat = Compatibility().model_dump()
+        assert dict(parse_qsl(url.query)) == {k: str(v) for k, v in compat.items()}
+        plus.prepare_join(dict(server_id='server', instance_id='instance'), None)
+        join = plus.request.call_args.args[2]
+        assert {k: join[k] for k in compat} == compat
+
+        plus.user = {'uid': 'test'}
+        plus.apply_economy(dict(
+            player_profiles={}, purchases=[],
+            wallet=dict(tokens=3, tickets=4, gold_pass=False),
+            league=dict(points=10, games=0),
+        ))
+        values = native.set_root_ui_account_values.call_args.kwargs
+        assert values['tokens'] == 3 and 'store_style' not in values
+        native.set_root_ui_store_decoration.assert_called_once_with(depiction='')
+        native.set_have_live_account_values.assert_called_once_with(True)
+
+
+@pytest.mark.parametrize(('host_present', 'capacity'), [(False, 8), (True, 7)])
+def test_party_capacity_counts_only_playable_hosts(tmp_path, monkeypatch, host_present, capacity):
+    package = types.ModuleType('baplus')
+    package.__path__ = [str(PYTHON / 'baplus')]
+    roster = [{'client_id': 5, 'players': [{}, {}]}]
+    if host_present:
+        roster.append({'client_id': -1})
+    scene = Mock()
+    scene.get_game_roster.return_value = roster
+    scene.get_public_party_enabled.return_value = True
+    native = Mock()
+    native.party_state.return_value = (1, len(roster), 8, 2, 10, 'Test')
+    monkeypatch.setenv('COMMUNITY_SERVER_ID', 'test')
+    monkeypatch.setenv('COMMUNITY_CONFIG_DIR', str(tmp_path))
+    with patch.dict(sys.modules, {
+        'babase': types.ModuleType('babase'), '_baplus': native,
+        'baplus': package, 'bascenev1': scene,
+    }):
+        from baplus._community_server import CommunityServer
+
+        server = CommunityServer()
+        server.snapshot()
+        assert server._state['device_capacity'] == capacity
+        assert server._state['devices'] == 1
+        assert server._state['players'] == 2
 
 
 def test_offline_startup_does_not_wait_for_session_restore():
@@ -26,7 +114,7 @@ def test_offline_startup_does_not_wait_for_session_restore():
     transport = types.ModuleType('baplus._community_http')
     transport.Transport = type('Transport', (), {})
     transport.CommunityError = type('Error', (Exception,), {})
-    path = Path(__file__).resolve().parents[2] / 'src/assets/ba_data/python/baplus/_community_online.py'
+    path = PYTHON / 'baplus/_community_online.py'
     package = types.ModuleType('baplus')
     package.__path__ = [str(path.parent)]
     modules = {'babase': base, '_baplus': types.ModuleType('_baplus'),
@@ -102,7 +190,7 @@ def test_client_single_flight_and_logout_cancellation():
     }.items():
         modules[name] = types.ModuleType(name)
         modules[name].__dict__.update(attrs)
-    path = Path(__file__).resolve().parents[2] / 'src/assets/ba_data/python/baplus/_community_online.py'
+    path = PYTHON / 'baplus/_community_online.py'
     modules['baplus'] = types.ModuleType('baplus')
     modules['baplus'].__path__ = [str(path.parent)]
     with patch.dict(sys.modules, modules), patch.dict('os.environ', {'BA_COMMUNITY_ANDROID': '0'}):

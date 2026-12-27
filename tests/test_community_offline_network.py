@@ -1,6 +1,7 @@
-"""Exercise the exact native offline policy with real Python UDP sockets."""
+"""Exercise the native offline policy with real Python UDP sockets."""
 
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import sysconfig
@@ -10,7 +11,11 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@unittest.skipUnless(sys.platform == 'darwin', 'Native iOS policy uses Apple socket headers')
+@unittest.skipUnless(
+    sys.platform in ('darwin', 'linux') and shutil.which('c++')
+    and (Path(sysconfig.get_path('include')) / 'Python.h').is_file(),
+    'Native policy tests need POSIX sockets, a C++ compiler and Python headers',
+)
 class OfflineNetworkTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -31,7 +36,8 @@ extern "C" PyObject* PyInit__offline_policy() {
 }
 ''')
         subprocess.run([
-            'clang++', '-std=c++17', '-shared', '-undefined', 'dynamic_lookup',
+            'c++', '-std=c++17', '-shared', '-fPIC',
+            *(['-undefined', 'dynamic_lookup'] if sys.platform == 'darwin' else []),
             '-I' + sysconfig.get_path('include'), '-I' + str(ROOT / 'src'),
             '-I' + str(ROOT / 'ballisticakit-ios'), str(source),
             '-o', str(cls.directory / ('_offline_policy' + sysconfig.get_config_var('EXT_SUFFIX'))),
@@ -48,11 +54,13 @@ extern "C" PyObject* PyInit__offline_policy() {
         self.run_policy('''
 for host in ('10.0.0.1', '172.16.0.1', '172.31.255.254', '192.168.50.1',
              '169.254.1.1', '127.0.0.1', '255.255.255.255', '::1',
-             'fc00::1', 'fdff::1', 'fe80::1', 'ff02::1', '::ffff:192.168.1.1'):
+             'fc00::1', 'fdff::1', 'fe80::1', 'fe80::1%en0', 'fe80::2%3',
+             'ff02::1', '::ffff:192.168.1.1'):
     assert _offline_policy.allowed(host), host
 for host in ('8.8.8.8', '1.1.1.1', '172.15.255.255', '172.32.0.1', '192.0.0.1',
              '100.64.0.1', '0.0.0.0', '::', '2001:4860:4860::8888',
-             '::ffff:8.8.8.8', 'ff0e::1', 'example.com', 'localhost'):
+             '::ffff:8.8.8.8', 'ff0e::1', 'example.com', 'localhost',
+             'fe80::1%', 'fe80::1%a%b', '2001:db8::1%en0', 'example.com%1'):
     assert not _offline_policy.allowed(host), host
 ''')
 

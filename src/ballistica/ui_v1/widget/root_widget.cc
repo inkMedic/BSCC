@@ -327,7 +327,10 @@ void RootWidget::AddMeter_(MeterType_ type, float h_align, float r, float g,
         bd.pre_buffer = 50.0f;
         break;
       case MeterType_::kTickets:
-        bd.pre_buffer = 50.0f;
+        // A bit more, so the gap between the top-left and top-right
+        // groups sits centered on the screen (window titles sit there
+        // at small ui-scale).
+        bd.pre_buffer = 60.0f;
         break;
       case MeterType_::kTokens:
         bd.pre_buffer = 50.0f;
@@ -757,7 +760,7 @@ void RootWidget::Setup() {
       td.button = squad_button_;
       td.width = 70.0f;
       td.text = "0";
-      td.x = -2.0f;
+      td.x = -1.5f;
       td.y = -10.0f;
       td.scale = 1.0f;
       td.flatness = 1.0f;
@@ -1044,8 +1047,8 @@ void RootWidget::Setup() {
     achievements_button_ = AddButton_(b);
     bottom_left_buttons_.push_back(achievements_button_);
 
-    auto centerx = -1.5f;
-    auto centery = 8.0f;
+    auto centerx = -1.0f;
+    auto centery = 9.0f;
     {
       TextDef_ td;
       td.button = achievements_button_;
@@ -1664,6 +1667,10 @@ auto RootWidget::AddText_(const TextDef_& def) -> RootWidget::Text_* {
   t.widget->set_depth_range(def.depth_min, def.depth_max);
   assert(def.button->widget.exists());
   t.widget->set_draw_control_parent(def.button->widget.get());
+
+  // Shift with tilt exactly as our button does so we stay registered on
+  // it (text over buttons otherwise shifts twice as far by default).
+  t.widget->set_tilt_shift(ButtonWidget::kTiltShift);
   t.x = def.x;
   t.y = def.y;
   AddWidget(t.widget.get());
@@ -1685,6 +1692,10 @@ auto RootWidget::AddImage_(const ImageDef_& def) -> RootWidget::Image_* {
   img.widget->set_color(def.color_r, def.color_g, def.color_b);
   assert(def.button->widget.exists());
   img.widget->set_draw_control_parent(def.button->widget.get());
+
+  // Shift with tilt exactly as our button does so we stay registered on
+  // it (images over buttons otherwise shift half again as far).
+  img.widget->set_tilt_shift(ButtonWidget::kTiltShift);
   img.x = def.x - def.width * 0.5f;
   img.y = def.y - def.height * 0.5f;
   AddWidget(img.widget.get());
@@ -1934,18 +1945,14 @@ void RootWidget::StepChildWidgets_(seconds_t dt) {
       BA_LOG_ONCE(LogName::kBaUI, LogLevel::kError,
                   "classic-store button missing when updating open states");
     }
-    // Store-decoration.
-    if (auto* img = store_decoration_) {
-      if (counts.find("classicstore") != counts.end()) {
-        img->widget->set_color(0.2f, 0.8f, 0.2f);
-        img->widget->set_flatness(0.7f);
-      } else {
-        img->widget->set_color(1.0f, 1.0f, 1.0f);
-        img->widget->set_flatness(0.0f);
-      }
+    // Store-decoration (drawn by its depiction, which takes the look
+    // through its tint control).
+    if (store_decoration_) {
+      store_ui_open_ = counts.find("classicstore") != counts.end();
+      UpdateStoreDecorationTint_();
     } else {
       BA_LOG_ONCE(LogName::kBaUI, LogLevel::kError,
-                  "classic-store button missing when updating open states");
+                  "classic-store decoration missing when updating open states");
     }
 
     // Inventory
@@ -2193,6 +2200,50 @@ void RootWidget::StepChildWidgets_(seconds_t dt) {
   }
 
   child_widgets_dirty_ = have_dirty;
+}
+
+auto RootWidget::GetFullToolbarTopSpan() const -> std::pair<float, float> {
+  bool is_small{g_base->ui->uiscale() == UIScale::kSmall};
+
+  // Which buttons the full main-menu toolbar shows (mirroring the
+  // enabled-state rules in our update, minus anything transient).
+  auto shows = [this, is_small](const Button_* btn) {
+    if (!(static_cast<uint32_t>(ToolbarVisibility::kMenuFull)
+          & btn->visibility_mask)) {
+      return false;
+    }
+    if (!btn->allow_in_main_menu) {
+      return false;
+    }
+    if (btn == back_button_ && !is_small) {
+      return false;
+    }
+    return true;
+  };
+
+  // Walk each corner group inward as our layout does, noting the inner
+  // edge of its innermost button.
+  float xpos{};
+  float left_edge{};
+  for (auto* btn : top_left_buttons_) {
+    if (shows(btn)) {
+      xpos += btn->width * 0.5f + btn->pre_buffer;
+      left_edge = xpos + btn->width * 0.5f;
+      xpos = left_edge + btn->post_buffer;
+    }
+  }
+  xpos = 0.0f;
+  float right_edge{};
+  for (auto* btn : top_right_buttons_) {
+    if (shows(btn)) {
+      xpos -= btn->width * 0.5f + btn->pre_buffer;
+      right_edge = xpos - btn->width * 0.5f;
+      xpos = right_edge - btn->post_buffer;
+    }
+  }
+  float half_width{width() * 0.5f};
+  return {-half_width + base_scale_ * left_edge,
+          half_width + base_scale_ * right_edge};
 }
 
 void RootWidget::UpdateLayout() {
@@ -2693,26 +2744,34 @@ void RootWidget::SetLeagueRankValues(const std::string& league_type,
   UpdateLeagueRankDisplay_();
 }
 
-void RootWidget::SetStoreStyle(const std::string& val) {
-  if (store_style_ == val) {
+void RootWidget::SetStoreDecoration(const std::string& depiction) {
+  if (store_decoration_json_ == depiction) {
     return;  // Unchanged.
   }
+  store_decoration_json_ = depiction;
 
   child_widgets_dirty_ = true;
 
   assert(store_decoration_);
-  if (val == "s") {
-    base::Assets::AssetListLock lock;
-    store_decoration_->widget->SetTexture(
-        g_ui_v1->assets().store_character_xmas.get());
-    store_decoration_->visible = true;
-  } else {
-    // Normal style.
-    if (val != "n" && val != "") {
-      BA_LOG_ONCE(LogName::kBa, LogLevel::kError,
-                  "Unsupported root-widget store-style: '" + val + "'");
+  store_decoration_->widget->GetDepictionSlot().SetDepiction(depiction);
+  store_decoration_->visible = !depiction.empty();
+
+  // A new depiction starts without our open-store look; re-apply it.
+  UpdateStoreDecorationTint_();
+}
+
+void RootWidget::UpdateStoreDecorationTint_() {
+  assert(store_decoration_);
+  if (auto* tint =
+          store_decoration_->widget->GetDepictionSlot().GetTintControl()) {
+    if (store_ui_open_) {
+      // The same flat green the store button goes while its window is
+      // up.
+      const float green[3]{0.2f, 0.8f, 0.2f};
+      tint->SetFlatColor(green, 0.7f);
+    } else {
+      tint->ClearFlatColor();
     }
-    store_decoration_->visible = false;
   }
 }
 

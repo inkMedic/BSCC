@@ -89,7 +89,19 @@ class MetadataSubsystem:
         self._scan_cache_path = os.path.join(
             env.cache_directory, 'metascan.json'
         )
-        self._scan_cache_frozen_salt = f'build {env.engine_build_number}'
+        # The salt identifies the install, which the build number alone
+        # doesn't: a dev reinstall of the same build restamps every
+        # file's mtime (iOS stamps them all with the install time), and
+        # a cache from the previous install then looks like caching is
+        # broken. The app dir's path and mtime change with each install
+        # (but stay put in flatpak/nix, whose mtimes are frozen anyway).
+        salt = f'build {env.engine_build_number}'
+        if appdir is not None:
+            try:
+                salt += f' {appdir} {os.stat(appdir).st_mtime_ns}'
+            except OSError:
+                pass
+        self._scan_cache_frozen_salt = salt
         if appdir is not None:
             self._scan_seed_path = os.path.join(
                 os.path.dirname(appdir), 'metascan_seed.json'
@@ -260,10 +272,12 @@ class MetadataSubsystem:
         # user-modified for error reporting, whether or not anything
         # ends up loading it (same presence-based stance the blessing
         # hash takes). Plugins need no commands run to take effect, so
-        # the commands-run flag alone misses them.
+        # the commands-run flag alone misses them. Report the verdict
+        # either way: until we do, that signal reads as pending.
         userdir = _babase.app.env.python_directory_user
-        if userdir is not None and results.module_counts.get(userdir, 0) > 0:
-            _babase.set_user_python_present()
+        _babase.set_user_python_scan_result(
+            userdir is not None and results.module_counts.get(userdir, 0) > 0
+        )
 
         do_play_error_sound = False
 

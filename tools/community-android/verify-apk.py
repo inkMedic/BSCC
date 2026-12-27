@@ -7,6 +7,10 @@ import sys
 import zipfile
 
 apk = Path(sys.argv[1])
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / 'tools'))
+from batools.assetbundleprofiles import current_scanned_apvernums
+
 with zipfile.ZipFile(apk) as z:
     names = set(z.namelist())
     payload = json.loads(z.read('assets/payload-manifest.json'))
@@ -24,7 +28,6 @@ with zipfile.ZipFile(apk) as z:
                      'assets/ba_data/python/baplus/_community.py', 'assets/ba_data/manifest.json'):
         if required not in names:
             raise RuntimeError(f'Missing APK entry: {required}')
-    root = Path(__file__).resolve().parents[2]
     community_sources = {
         'baplus/_community_online.py': 'src/assets/ba_data/python/baplus/_community_online.py',
         'bauiv1lib/community_store.py': 'src/assets/ba_data/python/bauiv1lib/community_store.py',
@@ -52,8 +55,8 @@ with zipfile.ZipFile(apk) as z:
             raise RuntimeError(f'Non ARM64 ELF library: {library}')
     manifest = json.loads(z.read('assets/ba_data/manifest.json'))
     packages = manifest['asset_package_versions']
-    if len(packages) != 11:
-        raise RuntimeError('Unexpected pinned resource package count')
+    if set(packages) != set(current_scanned_apvernums(str(root))):
+        raise RuntimeError('Packaged resource versions differ from the current source requirements')
     # Every transitive CAS object must be present, nonempty and have its real
     # SHA256 content. Dummy assets cannot satisfy these checks.
     blobs = set()

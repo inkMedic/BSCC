@@ -11,9 +11,10 @@ from sqlalchemy import create_engine, update
 from websockets.sync.client import connect
 
 from community_backend.models import Server, User
+from community_backend.schemas import Compatibility
 from community_backend.security import digest, token
 
-COMPAT = dict(engine_build=23079, scene_protocol=57, community_protocol=1, assets='23079')
+COMPAT = Compatibility().model_dump()
 
 
 def register(client):
@@ -107,6 +108,7 @@ def test_directory_control_join(client, service):
             assert json.loads(ws.recv())['payload']['udp_reachable'] is True
             listing = client.get('/v1/servers').json()['servers']
             assert any(s['server_id'] == sid and s['players'] == 1 for s in listing)
+            assert not client.get('/v1/servers', params={'engine_build': COMPAT['engine_build'] - 1}).json()['servers']
             assert not client.get('/v1/servers?scene_protocol=999').json()['servers']
             join = COMPAT | dict(instance_id=iid, join_attempt_id=str(uuid.uuid4()))
             assert client.post(f'/v1/servers/{sid}/join', json=join).status_code == 401

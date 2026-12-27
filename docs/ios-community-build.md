@@ -39,14 +39,14 @@ SHA256：`d16de3ad4aaa7abfab19ab619ee669a14c08794c1dadda6f547ddf89b422b903`。
 核验报告为 `artifacts/ios/offline-ipa-verification.json`；未进行真机安装或游戏验收。
 
 本目标直接构建本仓库的引擎与 `src/ballistica/plus/community_plus.cc`，不链接官方
-Plus，不引入 VR。引擎基线与 Android 相同：1.8.5 / build 23079 / API 9。
+Plus，不引入 VR。引擎与 Android 同步至 1.8.11 / build 23106 / API 9。
 参考了 https://github.com/RYDE-PLAY/BombSquadVR-iOS 的依赖与宿主分层思路，
 没有复制其 VR、闭源 Plus 适配或应用代码。
 
 ## 环境与命令
 
 需要 Apple Silicon Mac、完整 Xcode（接受许可证并选中 Developer 目录）、
-Python 3.14、uv、CMake 3.28+、clang-format、rsync。目标为 iOS 16+ ARM64。
+Python 3.14、uv、CMake 3.28+、clang-format、rsync。目标为 iOS 18+ ARM64。
 
 ```bash
 make env VENV_LOCK=pconfig/requirements_build_lock.txt
@@ -59,8 +59,8 @@ make env VENV_LOCK=pconfig/requirements_build_lock.txt
 构建脚本不会把模拟器产物命名为 IPA，也不会在缺失资源时输出安装包。
 
 第一次构建从源码构建 SDL 3.2.24、Ogg 1.3.6、Vorbis 1.3.7、OpenAL Soft 1.25.2；
-这四个下载均校验固定 SHA256。Python 3.14.7 沿用上游 Apple 脚本，BeeWare 固定到
-`5cc6b88127581ccfa0cdcbaf264d698076fd43d3`，避免浮动分支版本变化。
+这四个下载均校验固定 SHA256。Python 3.14.10 沿用上游 Apple 脚本，BeeWare 固定到
+`75a4c3dcb4a338aba8528cd8145b01da0857db9e`，避免浮动分支版本变化。
 Apple Python 脚本的其余输入仍沿用其原有下载与校验策略。
 构建和第三方源码留在 `build/`，不会进入 Git。
 
@@ -94,10 +94,8 @@ API 地址会进入 Info.plist，请勿在地址中放入密钥或密码。
 
 ## 资源客户端更新
 
-已从上游 `efroemling/ballistica` 提交 `2842f7b526142698c2a56c6440f411b15022f12d`
-合并 `tools/bacommontools/bacloud.py` 与 `tools/bacommon/bacloud.py` 的 v30 更新：
-压缩签名下载先以 zstd 流式解码，再校验解码内容的大小与 SHA256；上传请求回传存储 form code。
-会话实现与现有版本相同，未变更游戏引擎或场景协议。
+bacloud 已同步到 v31。压缩签名下载先以 zstd 流式解码，再校验解码内容的大小与 SHA256。
+上传按服务端要求选择原始或 zstd 编码。打包时请使用与当前引擎匹配的资源清单。
 本地回归命令：`.venv/bin/python tests/test_bacommontools/test_bacloud_downloads.py`。
 
 ## 在 Xcode 中选择设备运行
@@ -171,7 +169,7 @@ SDL UIKit 宿主提供 GLES3、触摸、键盘/IME、控制器与生命周期事
 当前目标使用系统 OpenGLES（已被 Apple 弃用但仍可在当前 SDK 编译）；尚未移植 ANGLE/Metal，
 陀螺仪、官方 Game Center/StoreKit 和官方网页登录不属于社区宿主的已实现功能。
 
-## 本次构建记录（2026-11-05）
+## 旧版构建记录（2026-11-05）
 
 - macOS / Xcode 27.2（27B52），iPhoneOS SDK 27.2，最低 iOS 16.0。
 - iPhone ARM64 Release：`BUILD SUCCEEDED`；Python 3.14.7 与全部原生依赖构建通过。

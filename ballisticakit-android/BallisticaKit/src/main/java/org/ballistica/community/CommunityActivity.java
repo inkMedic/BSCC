@@ -142,6 +142,7 @@ public final class CommunityActivity extends SDLActivity {
 
     @Override protected String[] getArguments() {
         // SDL calls this on its engine thread, before SDL_main/Python startup.
+        // This directory also holds user config and mods. Keep it across upgrades.
         File game = new File(getFilesDir(), "game-23079");
         try {
             game.mkdirs();
@@ -181,7 +182,8 @@ public final class CommunityActivity extends SDLActivity {
                 + " uiScale=" + (smallestDp >= 600 ? "medium" : "small"));
             nativeConfigure(game.getAbsolutePath(), getCacheDir().getAbsolutePath(), installation, audioFocusGranted, smallestDp);
             nativeReady = true;
-            Log.i("BallisticaCommunity", "Starting engine 1.8.5 build 23079, offline community Plus");
+            Log.i("BallisticaCommunity", "Starting " + BuildConfig.VERSION_NAME
+                + " build " + BuildConfig.VERSION_CODE);
             return new String[0];
         } catch (IOException ex) {
             throw new IllegalStateException("Cannot install packaged Ballistica data", ex);
@@ -201,6 +203,17 @@ public final class CommunityActivity extends SDLActivity {
         if (children != null && children.length > 0) {
             if (!to.isDirectory() && !to.mkdirs()) throw new IOException("mkdir " + to);
             for (String child : children) copyTree(assets, from + "/" + child, new File(to, child));
+            // The runtime scans asset wrapper modules for required packages.
+            // A wrapper moved to another feature set must not survive an upgrade.
+            if (from.startsWith("ba_data/python/ba")) {
+                File[] wrappers = to.listFiles((dir, name) -> name.matches("_.*assets[0-9]*\\.py"));
+                if (wrappers != null) {
+                    for (File wrapper : wrappers) {
+                        if (!java.util.Arrays.asList(children).contains(wrapper.getName())
+                                && !wrapper.delete()) throw new IOException("remove " + wrapper);
+                    }
+                }
+            }
         } else {
             File temporary = new File(to.getPath() + ".part");
             try (InputStream in = assets.open(from); FileOutputStream out = new FileOutputStream(temporary)) {

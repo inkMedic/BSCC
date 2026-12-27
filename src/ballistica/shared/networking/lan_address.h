@@ -41,6 +41,18 @@ inline auto IsLANAddressString(const char* host) -> bool {
   }
   sockaddr_in6 v6{};
   v6.sin6_family = AF_INET6;
+  // DNS-SD and the host probe include the interface on link-local IPv6
+  // routes (e.g. fe80::1%en0). inet_pton accepts the address part only.
+  if (const char* scope = std::strchr(host, '%')) {
+    char addr[INET6_ADDRSTRLEN]{};
+    auto len = static_cast<size_t>(scope - host);
+    if (len >= sizeof(addr) || scope[1] == '\0' || std::strchr(scope + 1, '%')) {
+      return false;
+    }
+    std::memcpy(addr, host, len);
+    return inet_pton(AF_INET6, addr, &v6.sin6_addr) == 1
+           && IN6_IS_ADDR_LINKLOCAL(&v6.sin6_addr);
+  }
   if (inet_pton(AF_INET6, host, &v6.sin6_addr) == 1) {
     return IsLANAddress(reinterpret_cast<const sockaddr*>(&v6));
   }

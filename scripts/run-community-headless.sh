@@ -13,4 +13,4 @@ config="${COMMUNITY_CONFIG_DIR:-$HOME/.local/share/bscn-community-headless}"
 mkdir -p "$config/cache"
 cd "$runtime"
 exec ./ballisticakit_headless -d "$runtime" -C "$config" -a "$config/cache" -e \
-  "import os, babase; from bacommon.servermanager import ServerConfig; from baclassic._servermode import ServerController; babase.app.classic.server=ServerController(ServerConfig(party_name=os.environ.get('COMMUNITY_SERVER_NAME', 'Community'), party_is_public=True, authenticate_clients=True, max_party_size=int(os.environ.get('COMMUNITY_CAPACITY', '8'))+1, enable_queue=False))"
+  "import os, babase; from bacommon.servermanager import ServerConfig; from baclassic._servermode import ServerController; babase.app.classic.server=ServerController(ServerConfig(party_name=os.environ.get('COMMUNITY_SERVER_NAME', 'Community'), party_is_public=True, authenticate_clients=True, max_party_size=int(os.environ.get('COMMUNITY_CAPACITY', '8')), enable_queue=False))"

@@ -17,21 +17,23 @@ import bacommon.depiction
 import babase
 from babase import AppMode, AppModeConfig
 import bauiv1 as bui
-from bauiv1 import _builtinassets
-from bauiv1 import _commonassets
-from bauiv1 import _classicassets
-from bauiv1 import _uiv1assets
-from bauiv1 import _classicuiassets
-from bauiv1 import _classiccatalogassets
+from baclassic import _builtinassets
+from baclassic import _commonassets
+from baclassic import _classicassets
+from baclassic import _uiv1assets
+from baclassic import _classiccatalogassets
+from baclassic import _classicuiassets
+from baclassic import _touchcontrolassets
+from baclassic import _scenev1assets
+from baclassic import _classiccharacterassets
+from baclassic import _classicmapassets
+from baclassic import _classiccharacterassets2
 from baclassic._uiassetdefaults import make_ui_asset_set
 from baclassic._baseassetdefaults import make_base_asset_set
 from bauiv1lib.connectivity import wait_for_connectivity
 
 import _baclassic
 import bascenev1
-from bascenev1 import _scenev1assets
-from bascenev1 import _classiccharacterassets, _classicmapassets
-from bascenev1 import _classiccharacterassets2
 
 if TYPE_CHECKING:
     from typing import Callable, Any, Literal, Iterable
@@ -192,6 +194,7 @@ class ClassicAppMode(AppMode):
                     _classiccharacterassets2._ASSET_PACKAGE
                 ),
                 'classicmapassets': _classicmapassets._ASSET_PACKAGE,
+                'touchcontrolassets': (_touchcontrolassets._ASSET_PACKAGE),
             }
         )
 
@@ -330,8 +333,9 @@ class ClassicAppMode(AppMode):
         # Store latest league vis vals for any active account.
         self._save_account_state()
 
-        # Stop being informed of account changes.
+        # Stop being informed of account and connectivity changes.
         self._on_primary_account_changed_callback = None
+        self._on_connectivity_changed_callback = None
 
         # Cancel any ui-pause we may have had going.
         self._purchase_ui_pause = None
@@ -350,6 +354,10 @@ class ClassicAppMode(AppMode):
         # Host-ui upkeep runs exactly while we're the active mode.
         if classic is not None:
             classic.host_ui_stop()
+
+        # Our music stops with us.
+        if classic is not None:
+            classic.music.on_app_mode_deactivate()
 
         # Let the native layer do its thing.
         _baclassic.classic_app_mode_deactivate()
@@ -468,7 +476,7 @@ class ClassicAppMode(AppMode):
                 color=(0, 1, 0),
             )
             if bui.asset_loads_allowed():
-                _commonassets.audio.cash_register.get().play()
+                _commonassets.audio.cash_register.ui().get().play()
 
         else:
 
@@ -481,7 +489,7 @@ class ClassicAppMode(AppMode):
                 color=(0, 1, 0),
             )
             if bui.asset_loads_allowed():
-                _commonassets.audio.cash_register.get().play()
+                _commonassets.audio.cash_register.ui().get().play()
 
     def on_engine_will_reset(self) -> None:
         """Called just before classic resets the engine.
@@ -654,9 +662,9 @@ class ClassicAppMode(AppMode):
                 chest_1_ad_allow_time=-1.0,
                 chest_2_ad_allow_time=-1.0,
                 chest_3_ad_allow_time=-1.0,
-                store_style='',
             )
             _baclassic.set_root_ui_chest_depictions(depictions=['', '', '', ''])
+            _baclassic.set_root_ui_store_decoration(depiction='')
             if community_user:
                 import json
                 self._set_account_depiction(json.dumps({'_t': 'n', 'j': json.dumps({'b': {'t': community_user['nickname']}}, ensure_ascii=False)}, ensure_ascii=False))
@@ -866,7 +874,15 @@ class ClassicAppMode(AppMode):
                 if chest3 is None or chest3.ad_allow_time is None
                 else chest3.ad_allow_time.timestamp()
             ),
-            store_style=val.store_style.value,
+        )
+        # (val.store_style is the legacy form for older builds; we draw
+        # store_decoration instead.)
+        _baclassic.set_root_ui_store_decoration(
+            depiction=(
+                ''
+                if val.store_decoration is None
+                else val.store_decoration.depiction
+            )
         )
         _baclassic.set_root_ui_chest_depictions(
             depictions=[
@@ -1068,7 +1084,7 @@ class ClassicAppMode(AppMode):
         plus = bui.app.plus
         if plus is None:
             bui.screenmessage('This requires plus.', color=(1, 0, 0))
-            _builtinassets.audio.error.get().play()
+            _builtinassets.audio.error.ui().get().play()
             return False
         if plus.accounts.primary is None:
             show_sign_in_prompt(origin_widget=origin_widget)
@@ -1231,7 +1247,7 @@ class ClassicAppMode(AppMode):
                 ' Open a menu or whatnot first.',
                 color=(1, 0, 0),
             )
-            _builtinassets.audio.error.get().play()
+            _builtinassets.audio.error.ui().get().play()
             return
 
         # Unintuitively, swish sounds come from buttons, not windows. And
@@ -1252,7 +1268,7 @@ class ClassicAppMode(AppMode):
                 ' Open a menu or whatnot first.',
                 color=(1, 0, 0),
             )
-            _builtinassets.audio.error.get().play()
+            _builtinassets.audio.error.ui().get().play()
             return
 
         bui.play_swish()

@@ -24,7 +24,7 @@ from starlette.concurrency import run_in_threadpool
 from .config import Settings
 from .models import User, Server, Instance, GlobalProfile, Ownership
 from .schemas import (
-    Login, Register, Refresh, ServerRegister, Join, Control, PartyState,
+    Login, Register, Refresh, Compatibility, ServerRegister, Join, Control, PartyState,
     PlayerProfile, SoloProgress, SoloProgressSync,
 )
 from .security import digest, token, passwords
@@ -353,8 +353,15 @@ def create_app(settings=None):
             return None
         return data
 
+    defaults = Compatibility()
+
     @app.get('/v1/servers')
-    async def directory(engine_build: int = 23079, scene_protocol: int = 57, community_protocol: int = 1, assets: str = '23079'):
+    async def directory(
+        engine_build: int = defaults.engine_build,
+        scene_protocol: int = defaults.scene_protocol,
+        community_protocol: int = defaults.community_protocol,
+        assets: str = defaults.assets,
+    ):
         result = []
         for sid in list(controls):
             data = await online(sid)

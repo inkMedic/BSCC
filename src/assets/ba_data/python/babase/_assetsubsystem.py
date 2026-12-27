@@ -89,6 +89,38 @@ _ResolveAccum = tuple[
     dict[ApverNum, dict[str, str]],
 ]
 
+#: Packages already warned about as pending deletion this run (string or
+#: numeric id as text), so each is mentioned once.
+_pending_deletion_warned: set[str] = set()
+
+
+def _note_pending_deletion(
+    apvernum: ApverNum, response: ResolveAssetPackageResponse
+) -> None:
+    """Warn once per run if a resolved package is pending deletion.
+
+    Its owner has asked for it to be deleted; it keeps working until
+    the given time. Logged on the user logger, which never arms a log
+    report, so popular mods using such a package can't flood the server
+    with reports; modders see it in their logs and the dev console.
+    """
+    from babase._logging import userlog
+
+    when = response.pending_deletion_time
+    if when is None:
+        return
+    label = response.resolved_apverid or str(apvernum)
+    if label in _pending_deletion_warned:
+        return
+    _pending_deletion_warned.add(label)
+    userlog.warning(
+        'Asset package %s is scheduled for deletion by its owner on'
+        ' %s UTC. Anything using it (such as a mod) will lose it then.',
+        label,
+        when.strftime('%Y-%m-%d %H:%M'),
+    )
+
+
 #: Max concurrent CAS-blob downloads, run on a dedicated thread pool (NOT the
 #: shared app threadpool). Each in-flight download buffers its whole blob in
 #: RAM, so peak download memory is roughly this times blob-size -- a real
@@ -2848,17 +2880,28 @@ class AssetSubsystem(AppSubsystem):
         outcomes that a retry can't change (auth/access/too-old/content
         errors, unknown ids, bad dimensions) surface immediately.
 
-        The attempt budget covers a *stall*, not the whole build: a
-        failure that arrives after the server's build visibly advanced
-        since our previous failure starts the count over. A long cold
-        build on a struggling server can drop several polls along the
-        way without being in any real trouble, and giving up on it
-        throws away a build that is still getting somewhere (seen
-        2026-10-05 against an overloaded dev server). A hard ceiling on
-        total attempts keeps this finite whatever the server reports.
+        Retries are bounded by time, not by count: we keep retrying
+        while a stall is younger than :meth:`_resolve_stall_budget`
+        seconds. Quick failures (a closed endpoint) then get several
+        tries, while slow ones (a long node wait, a hung send) get few
+        or none, so an interactive user never sits through minutes of
+        retries. Headless servers get a much longer budget, since
+        nobody is waiting on them and giving up kills the whole hosted
+        game (seen 2026-11-22: prod hosted games died at boot after ~12s
+        of a transient transport outage).
+
+        The budget covers a *stall*, not the whole build: a failure that
+        arrives after the server's build visibly advanced since our
+        previous failure starts the clock over. A long cold build on a
+        struggling server can drop several polls along the way without
+        being in any real trouble, and giving up on it throws away a
+        build that is still getting somewhere (seen 2026-10-05 against
+        an overloaded dev server). A hard ceiling on total attempts
+        keeps this finite whatever the server reports.
         """
         attempt = 1
-        max_attempts = 3
+        budget = self._resolve_stall_budget()
+        stall_start = time.monotonic()
         total_attempts = 0
         max_total_attempts = 30
         # Units the server had reported done as of our last failure;
@@ -2899,22 +2942,27 @@ class AssetSubsystem(AppSubsystem):
                     and done > done_at_last_failure
                 ):
                     # The build moved since we last failed; this is a
-                    # fresh stall, not the same one continuing.
+                    # fresh stall, not the same one continuing. (Its
+                    # clock starts at this attempt's start, the last
+                    # moment we know things were moving.)
                     attempt = 1
+                    stall_start = start
                 done_at_last_failure = done
+                delay = min(2.0 * attempt, 10.0)
+                stalled = time.monotonic() - stall_start
                 if (
                     not transient
-                    or attempt >= max_attempts
+                    or stalled + delay > budget
                     or total_attempts >= max_total_attempts
                 ):
                     raise
-                delay = 2.0 * attempt
                 logger.info(
-                    '%s: transient resolve failure'
-                    ' (attempt %d of %d); retrying in %.0fs (%s).',
+                    '%s: transient resolve failure (attempt %d, stalled'
+                    ' %.0fs of %.0fs); retrying in %.0fs (%s).',
                     apvernum,
                     attempt,
-                    max_attempts,
+                    stalled,
+                    budget,
                     delay,
                     exc,
                 )
@@ -2923,6 +2971,13 @@ class AssetSubsystem(AppSubsystem):
                 strip_exception_tracebacks(exc)
                 await asyncio.sleep(delay)
                 attempt += 1
+
+    def _resolve_stall_budget(self) -> float:
+        """Seconds a resolve may stay stalled on transient failures.
+
+        See :meth:`_tier1_manifests_with_retries`.
+        """
+        return 120.0 if _babase.app.env.headless else 30.0
 
     async def _tier1_manifests(
         self, apvernum: ApverNum, language: Locale
@@ -2977,6 +3032,8 @@ class AssetSubsystem(AppSubsystem):
             raise errcls(msg, code, response.error, response.error_package)
         if not response.buckets:
             raise AssetResolveError(f'{apvernum}: resolve returned no buckets.')
+
+        _note_pending_deletion(apvernum, response)
 
         # Reject anything substituted on a capability axis before we
         # commit a byte of it (tier substitution is expected; profile /
@@ -3114,6 +3171,16 @@ class AssetSubsystem(AppSubsystem):
         self._acquire_pending.discard(pkg.apvernum)
         self._emit_progress()
 
+        # A pinned host (basn, beef) that keeps a shared CAS root
+        # provides our blobs there instead: one request, then we link to
+        # them rather than downloading a copy of our own.
+        host_root = self._host_cas_blobs_root()
+        if host_root is not None:
+            await self._link_blobs_from_host(
+                pkg, host_root, token_header, to_fetch, trace
+            )
+            return
+
         # gather() surfaces only the first failure to our caller;
         # sibling fetches failing after that get consumed *inside*
         # gather with tracebacks (and thus ref cycles) intact. So
@@ -3155,6 +3222,96 @@ class AssetSubsystem(AppSubsystem):
             self._emit_progress()
 
         await asyncio.gather(*[_fetch(h, s) for h, s in to_fetch])
+
+    @staticmethod
+    def _host_cas_blobs_root() -> str | None:
+        """Shared CAS root a pinned transport host fills for us, if any."""
+        plus = _babase.app.plus
+        if plus is None:
+            return None
+        # (plus may be untyped in builds without it -- e.g. the
+        # base-featureset spinoff test -- so pin the expected type here
+        # to satisfy mypy's return-Any check, as with the node-url
+        # getters below.)
+        root: str | None = plus.cloud.get_host_cas_blobs_root()
+        return root
+
+    async def _link_blobs_from_host(
+        self,
+        pkg: _PkgManifests,
+        host_root: str,
+        token_header: str,
+        to_fetch: list[tuple[str, int]],
+        trace: ResolveTrace | None,
+    ) -> None:
+        """Have our pinned host provide blobs; link to them in its root.
+
+        The host places each blob in its shared root (and keeps it there
+        while our session lives); we symlink our writable-cache entry to
+        it, so the bytes exist once per host rather than once per
+        instance. Our cache GC only ever removes the links.
+        """
+        plus = _babase.app.plus
+        assert plus is not None
+        try:
+            missing: set[str] = set(
+                await self._run_in_pool(
+                    plus.cloud.ensure_host_cas_blobs,
+                    dict(to_fetch),
+                    token_header,
+                )
+            )
+        except Exception:
+            # Un-claim so a later resolve retries (see _fetch_blobs).
+            self._fetch_claimed.difference_update(h for h, _s in to_fetch)
+            raise
+
+        failed: list[str] = []
+        for h, s in to_fetch:
+            ok = h not in missing and await self._run_in_pool(
+                self._link_host_blob, host_root, h, s
+            )
+            if not ok:
+                failed.append(h)
+                self._fetch_claimed.discard(h)
+                continue
+            self._progress.blobs_done += 1
+            self._progress.bytes_done += s
+            self._emit_progress()
+        if trace is not None:
+            trace.phase = 'linked host blobs'
+        if failed:
+            raise AssetResolveError(
+                f'{pkg.apvernum}: pinned host could not provide'
+                f' {len(failed)} of {len(to_fetch)} blob(s)'
+                f' (first: {failed[0]}).'
+            )
+
+    def _link_host_blob(self, host_root: str, filehash: str, size: int) -> bool:
+        """Link our writable-cache entry to a blob in the host's root.
+
+        Off-thread. False if the host's copy isn't there at the size we
+        expect. Atomic (link to a temp name, then rename over).
+        """
+        target = assetcas.cas_blob_path(host_root, filehash)
+        try:
+            if os.path.getsize(target) != size:
+                return False
+        except OSError:
+            return False
+        dest = self._writable_blob_path(filehash)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        tmp = f'{dest}.lnk{random.randrange(1 << 30)}'
+        try:
+            os.symlink(target, tmp)
+            os.replace(tmp, dest)
+        except OSError:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            return False
+        return True
 
     def _resolve_tier1(
         self,

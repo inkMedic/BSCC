@@ -1,8 +1,10 @@
 # 社区协议 v1
 
 REST 定义以运行后 `/openapi.json`、`/docs` 及 `community_backend/schemas.py` 为准。
-默认兼容元组 `(engine_build=23079, scene_protocol=57, community_protocol=1, assets="23079")`。
-升级资源或协议时同时修改后端默认值和客户端 `COMPATIBILITY`，不能只改显示版本。
+默认兼容元组 `(engine_build=23106, scene_protocol=57, community_protocol=1, assets="23106")`。
+客户端和游戏服务器从 `baenv.TARGET_BALLISTICA_BUILD` 读取构建号，后端默认值由 `schemas.Compatibility` 定义。
+先升级后端，再部署对应资源和游戏服务器，最后更新客户端。新客户端查询目录时显式发送兼容元组。
+旧版 23079 的客户端与新版 23106 的房间不会互相匹配。专用服务器从 build 23081 起不再占用设备名额。
 
 | 接口 | 鉴权/返回 |
 | --- | --- |
@@ -31,7 +33,7 @@ REST 定义以运行后 `/openapi.json`、`/docs` 及 `community_backend/schemas
 控制信封：
 
 ```json
-{"version":1,"message_id":"UUID","type":"heartbeat","server_id":"UUID","instance_id":"UUID","control_session_id":"UUID","payload":{"name":"社区服","players":0,"devices":0,"capacity":8,"device_capacity":7,"public":true,"ready":true}}
+{"version":1,"message_id":"UUID","type":"heartbeat","server_id":"UUID","instance_id":"UUID","control_session_id":"UUID","payload":{"name":"社区服","players":0,"devices":0,"capacity":8,"device_capacity":8,"public":true,"ready":true}}
 ```
 
 后端先返回 welcome（新 control_session_id、heartbeat_seconds、lease_seconds），Headless 回复 hello。

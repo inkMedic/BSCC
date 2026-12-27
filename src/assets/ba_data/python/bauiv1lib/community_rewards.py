@@ -7,7 +7,7 @@ import bacommon.docui.routes.classicchest as croutes
 import bacommon.docui.routes.classicinbox as iroutes
 from bacommon.langstr import LangStrSpecValue
 from bacommon.classic import ClassicChestAppearance
-from bauiv1 import _commonassets, _classiccatalogassets, _classicuiassets
+from bauiv1lib import _commonassets, _classiccatalogassets, _classicuiassets
 from baclassic._chest import CHEST_APPEARANCE_DISPLAY_INFOS, CHEST_APPEARANCE_DISPLAY_INFO_DEFAULT
 
 literal = LangStrSpecValue.literal
@@ -99,7 +99,7 @@ def chest_page(route):
                                           button('刷新', croutes.Root(route.slot).replace())]))
     except Exception as exc:
         rows = [text(str(exc)), dui.ButtonRow([dui.Button(_commonassets.strings.actions.retry.spec, action=croutes.Root(route.slot).replace())])]
-    return dui.Response(page=dui.Page(title=literal('宝箱'), rows=rows), client_effects=fx, for_build=23079)
+    return dui.Response(page=dui.Page(title=literal('宝箱'), rows=rows), client_effects=fx, for_build=bui.app.env.engine_build_number)
 
 
 def plus_item_name(sku):
@@ -137,4 +137,4 @@ def inbox_page(route):
         rows.append(dui.ButtonRow([button('刷新', iroutes.Root().replace())]))
     except Exception as exc:
         rows = [text(str(exc)), dui.ButtonRow([dui.Button(_commonassets.strings.actions.retry.spec, action=iroutes.Root().replace())])]
-    return dui.Response(page=dui.Page(title=literal('收件箱'), rows=rows), for_build=23079)
+    return dui.Response(page=dui.Page(title=literal('收件箱'), rows=rows), for_build=bui.app.env.engine_build_number)

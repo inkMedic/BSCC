@@ -1,14 +1,15 @@
-"""Offline regression checks for the upstream bacloud v30 download merge."""
+"""Offline regression checks for bacloud downloads and upload encoding."""
 import hashlib
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zlib
 from unittest.mock import patch
 from compression import zstd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
-from bacommon.bacloud import StandardResponseData
+from bacommon.bacloud import StandardResponseData, encode_upload_file
 from bacommon.cloudfilecodec import CompressionType
 from bacommontools.bacloud import App
 from efro.error import CleanError
@@ -33,6 +34,29 @@ class Response:
 
 
 class DownloadTests(unittest.TestCase):
+    def test_inline_download_replaces_existing_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'asset'
+            target.write_bytes(b'previous')
+            App.__new__(App)._handle_downloads_inline(
+                {str(target): zlib.compress(b'updated')}
+            )
+            self.assertEqual(target.read_bytes(), b'updated')
+
+    def test_upload_encoding_round_trip(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'asset'
+            raw = bytes(range(256)) * 5000
+            source.write_bytes(raw)
+            self.assertIsNone(
+                encode_upload_file(str(source), CompressionType.UNCOMPRESSED, 0)
+            )
+            compressed = encode_upload_file(str(source), CompressionType.ZSTD, 3)
+            assert compressed is not None
+            self.addCleanup(Path(compressed).unlink)
+            self.assertEqual(zstd.decompress(Path(compressed).read_bytes()), raw)
+            self.assertEqual(source.read_bytes(), raw)
+
     def download(self, stored, raw, compression, *, sha=None):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / 'asset'

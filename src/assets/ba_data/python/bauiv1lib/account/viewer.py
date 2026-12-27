@@ -7,7 +7,9 @@ import logging
 
 import bauiv1 as bui
 from bascenev1lib.actor import spazappearance
-from bauiv1 import _commonassets, _classicassets, _classiccatalogassets
+from bauiv1lib import _commonassets
+from bauiv1lib import _classicassets
+from bauiv1lib import _classiccatalogassets
 
 from bauiv1lib.popup import PopupWindow, PopupMenuWindow
 
@@ -345,7 +347,7 @@ class AccountViewerWindow(PopupWindow):
                         h_align='center',
                         v_align='center',
                         scale=0.9,
-                        color=bui.safecolor(tint_color, 0.7),
+                        color=bui.safecolor(tint_color),
                         shadow=1.0,
                         text=data['profileDisplayString'],
                         maxwidth=sub_width * maxwidth_scale * 0.75,

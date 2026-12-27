@@ -6,7 +6,8 @@ import weakref
 from typing import TYPE_CHECKING
 
 import bascenev1 as bs
-from bascenev1 import _classicassets, _uiv1assets
+from bascenev1lib import _classicassets
+from bascenev1lib import _uiv1assets
 
 if TYPE_CHECKING:
     from typing import Any, Sequence
@@ -42,7 +43,7 @@ class _Entry:
         self._flash_colors: bool | None = None
         self._score: float | None = None
 
-        safe_team_color = bs.safecolor(team.color, target_intensity=1.0)
+        safe_team_color = bs.safecolor(team.color)
 
         # FIXME: Should not do things conditionally for vr-mode, as there may
         #  be non-vr clients connected which will also get these value.

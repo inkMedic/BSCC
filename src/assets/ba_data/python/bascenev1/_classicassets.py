@@ -1,7 +1,7 @@
 # Released under the MIT License. See LICENSE for details.
 #
 # Auto-generated; do not edit by hand.
-"""Asset-package wrapper for ``a-0.baclassicassets.261028`` (bascenev1).
+"""Asset-package wrapper for ``a-0.baclassicassets.261211`` (bascenev1).
 
 All assets for classic bombsquad that have no narrower home. Character bodies
 live in BaClassicCharacterAssets, map geometry in BaClassicMapAssets, and the
@@ -9,7 +9,7 @@ names/icons/previews menus and the store present in BaClassicCatalogAssets.
 """
 
 # ba_meta require api 9
-# ba_meta require asset-package 955
+# ba_meta require asset-package 1829
 
 # pylint: disable=useless-suppression
 # pylint: disable=too-many-lines
@@ -23,8 +23,8 @@ from bascenev1._assetref import AssetGroup
 
 from babase import LangStrDir
 
-# a-0.baclassicassets.261028
-_ASSET_PACKAGE = ApverNum(955)
+# a-0.baclassicassets.261211
+_ASSET_PACKAGE = ApverNum(1829)
 
 if TYPE_CHECKING:
     import datetime
@@ -182,13 +182,7 @@ if TYPE_CHECKING:
         """
 
         achievement_outline: MeshHandle
-        action_button_bottom: MeshHandle
-        action_button_left: MeshHandle
-        action_button_right: MeshHandle
-        action_button_top: MeshHandle
         angry_computer_transparent: MeshHandle
-        arrow_back: MeshHandle
-        arrow_front: MeshHandle
         bomb: MeshHandle
         bomb_sticky: MeshHandle
         boxing_glove: MeshHandle
@@ -374,7 +368,7 @@ if TYPE_CHECKING:
         #:
         #:     Button to sign in with the automatic device-local account.
         #:
-        #:     English: "Sign In with Device Account"
+        #:     English: "Sign in with device account"
         sign_in_with_device: LangStr
 
         #: ::
@@ -388,7 +382,7 @@ if TYPE_CHECKING:
         #:
         #:     Button to sign in via an email address.
         #:
-        #:     English: "Sign In with an Email Address"
+        #:     English: "Sign in with an email address"
         sign_in_with_email: LangStr
 
         #: ::
@@ -577,8 +571,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Full description of what an achievement requires, naming the
-        #:     campaign level it applies to.
+        #:     Full description of what an achievement requires.
         #:
         #:     English: "Connect 2 game controllers (hardware or app)"
         description_full: LangStr
@@ -664,8 +657,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Full description of what an achievement requires, naming the
-        #:     campaign level it applies to.
+        #:     Full description of what an achievement requires.
         #:
         #:     English: "Start a Free-For-All game with 2+ players"
         description_full: LangStr
@@ -805,8 +797,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Full description of what an achievement requires, naming the
-        #:     campaign level it applies to.
+        #:     Full description of what an achievement requires.
         #:
         #:     English: "Connect a game controller (hardware or app)"
         description_full: LangStr
@@ -1342,7 +1333,7 @@ if TYPE_CHECKING:
         #:     Short description of what an achievement requires, shown before
         #:     it is earned.
         #:
-        #:     English: "Win without any powerups"
+        #:     English: "Win without any power-ups"
         description: LangStr
 
         #: ::
@@ -1350,7 +1341,7 @@ if TYPE_CHECKING:
         #:     Short description of an achievement the player has already earned
         #:     (past tense).
         #:
-        #:     English: "Won without any powerups"
+        #:     English: "Won without any power-ups"
         description_complete: LangStr
 
         def description_full(self, *, level: str | LangStr) -> LangStr:
@@ -2006,8 +1997,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Full description of what an achievement requires, naming the
-        #:     campaign level it applies to.
+        #:     Full description of what an achievement requires.
         #:
         #:     English: "Successfully share the game with a friend"
         description_full: LangStr
@@ -2201,8 +2191,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Full description of what an achievement requires, naming the
-        #:     campaign level it applies to.
+        #:     Full description of what an achievement requires.
         #:
         #:     English: "Start a Teams game with 4+ players"
         description_full: LangStr
@@ -2683,7 +2672,7 @@ if TYPE_CHECKING:
         #:
         #:     Cheerful "Enjoy!" message.
         #:
-        #:     English: "ENJOY!"
+        #:     English: "Enjoy!"
         enjoy: LangStr
 
         def friend_has_sent_promo(
@@ -2741,9 +2730,10 @@ if TYPE_CHECKING:
                 How many free tickets a promo code grants and to how many
                 people.
 
-                English: (one) "It can be redeemed for # free ticket by up to
-                {max_uses} people." / (other) "It can be redeemed for # free
-                tickets by up to {max_uses} people."
+                English: (one) "This code grants # free Ticket per person.
+                People who can still redeem it: {max_uses}." / (other) "This
+                code grants # free Tickets per person. People who can still
+                redeem it: {max_uses}."
             """
 
         def friend_promo_redeem_short(self, *, count: int) -> LangStr:
@@ -3056,8 +3046,8 @@ if TYPE_CHECKING:
         #:
         #:     Notice that tournaments are off while a workspace is active.
         #:
-        #:     English: "Tournaments are disabled when Workspaces are active. To
-        #:     re-enable tournaments, disable your Workspace and restart."
+        #:     English: "Tournaments are disabled when workspaces are active. To
+        #:     re-enable tournaments, disable your workspace and restart."
         tournaments_disabled_workspace: LangStr
 
     class StringsCoopScoreGroup:
@@ -3329,8 +3319,7 @@ if TYPE_CHECKING:
                 Credit line for the menu music, naming its title, performer,
                 composer, arranger, publisher and source. Every placeholder is
                 filled with a proper name that stays in English; only the
-                connecting words are translated. The two line breaks are part of
-                the layout and must be preserved.
+                connecting words are translated.
 
                 English: "{title} Performed by {performer} Composed by
                 {composer}, Arranged by {arranger}, Published by {publisher},
@@ -3560,7 +3549,7 @@ if TYPE_CHECKING:
                 Celebratory banner for a kill streak of a given count (six or
                 more).
 
-                English: (one) "#-KILL!!!" / (other) "#-KILLS!!!"
+                English: (one) "#-KILL STREAK!!!" / (other) "#-KILL STREAK!!!"
             """
 
         def name_betrayed(
@@ -3706,7 +3695,7 @@ if TYPE_CHECKING:
         #:
         #:     Flying-map tip: press jump repeatedly to fly.
         #:
-        #:     English: "** Press jump repeatedly to fly **"
+        #:     English: "Press jump repeatedly to fly"
         press_jump_to_fly: LangStr
 
         #: ::
@@ -4005,8 +3994,9 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Menu option for a much longer than normal duration, shown as one
-        #:     of the values a game setting can take in the playlist editor.
+        #:     Menu option for a duration one step longer than normal (between
+        #:     Normal and Longest), shown as one of the values a game setting
+        #:     can take in the playlist editor.
         #:
         #:     English: "Longer"
         longer: LangStr
@@ -4089,8 +4079,9 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Menu option for a much shorter than normal duration, shown as one
-        #:     of the values a game setting can take in the playlist editor.
+        #:     Menu option for a duration one step shorter than normal (between
+        #:     Shortest and Normal), shown as one of the values a game setting
+        #:     can take in the playlist editor.
         #:
         #:     English: "Shorter"
         shorter: LangStr
@@ -4319,7 +4310,7 @@ if TYPE_CHECKING:
         #:
         #:     Notice that a free cloud server is available.
         #:
-        #:     English: "FREE CLOUD SERVER AVAILABLE!"
+        #:     English: "Free cloud server available!"
         free_cloud_server_available: LangStr
 
         def free_cloud_server_available_minutes(
@@ -4419,7 +4410,7 @@ if TYPE_CHECKING:
         #:
         #:     Question label about internet joinability.
         #:
-        #:     English: "Are you joinable from the internet?:"
+        #:     English: "Are you joinable from the internet?"
         joinable_from_internet: LangStr
 
         #: ::
@@ -4442,6 +4433,43 @@ if TYPE_CHECKING:
         #:
         #:     English: "Join a Nearby Party (LAN, Bluetooth, etc.)"
         local_network_description: LangStr
+
+        #: ::
+        #:
+        #:     One-line warning at the bottom of the gather window's Nearby and
+        #:     Manual tabs while the app lacks the local-network permission; a
+        #:     Request Permission button sits beside it.
+        #:
+        #:     English: "Local network play requires permission."
+        local_network_permission_needed: LangStr
+
+        #: ::
+        #:
+        #:     Dialog text shown (on Android) when the player opens the gather
+        #:     window without the OS permission for local network access; the
+        #:     dialog's buttons offer to request the permission or continue
+        #:     without it.
+        #:
+        #:     English: "Local network play (finding and hosting nearby games)
+        #:     requires permission to access your local network."
+        local_network_permission_prompt: LangStr
+
+        def local_network_settings_instructions(
+            self, *, app_name: str | LangStr
+        ) -> LangStr:
+            """
+            ::
+
+                Shown (on Android) in a dialog and as a warning in the gather
+                window once the player has denied the local-network permission
+                for good, so the app can no longer ask; tells them how to turn
+                it on in the device's Settings app. {app_name} is the app's
+                display name.
+
+                English: "Local network access is off. To find or host nearby
+                games, allow "Nearby devices" for this app in Settings (Apps >
+                {app_name} > Permissions)."
+            """
 
         #: ::
         #:
@@ -4559,7 +4587,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Lowercase column label for party size.
+        #:     Column label for party size.
         #:
         #:     English: "party size"
         party_size: LangStr
@@ -4602,7 +4630,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Lowercase column label for network ping.
+        #:     Column label for network ping.
         #:
         #:     English: "ping"
         ping: LangStr
@@ -4658,14 +4686,23 @@ if TYPE_CHECKING:
         #:     router. For an easier option, host a private party."
         public_host_router_config: LangStr
 
+        #: ::
+        #:
+        #:     Button label that asks the operating system for the local-network
+        #:     permission (brings up the system permission prompt). Shown in a
+        #:     dialog and beside a warning in the gather window.
+        #:
+        #:     English: "Request Permission"
+        request_local_network_permission: LangStr
+
         def router_forwarding(self, *, port: str | LangStr) -> LangStr:
             """
             ::
 
                 Tip to forward a UDP port on the router.
 
-                English: "*To fix this, forward UDP port {port} to your local
-                address on your router."
+                English: "*To fix this, set your router to forward UDP port
+                {port} to your local address."
             """
 
         #: ::
@@ -4818,7 +4855,7 @@ if TYPE_CHECKING:
         #:
         #:     Error when the player lacks enough tokens.
         #:
-        #:     English: "Not enough tokens!"
+        #:     English: "Not enough Tokens!"
         not_enough_tokens: LangStr
 
         def num_tokens(self, *, count: int) -> LangStr:
@@ -4850,8 +4887,8 @@ if TYPE_CHECKING:
         #:
         #:     Limited-time offer to remove ads via a token pack.
         #:
-        #:     English: "LIMITED TIME OFFER: PURCHASE ANY TOKEN PACK TO REMOVE
-        #:     IN-GAME ADS."
+        #:     English: "LIMITED TIME OFFER: Purchase ANY pack of Tokens to
+        #:     remove in-game ads."
         remove_ads_offer: LangStr
 
         #: ::
@@ -4865,8 +4902,8 @@ if TYPE_CHECKING:
         #:
         #:     Notice that the player owns a Gold Pass.
         #:
-        #:     English: "You have a Gold Pass. All token purchases are free.
-        #:     Enjoy!"
+        #:     English: "You have a Gold Pass. Everything that costs Tokens is
+        #:     free. Enjoy!"
         you_have_gold_pass: LangStr
 
     class StringsHelpGroup:
@@ -4884,8 +4921,8 @@ if TYPE_CHECKING:
         #:     How-to text for the Bomb action.
         #:
         #:     English: "- Bomb - Stronger than punches, but can result in grave
-        #:     self-injury. For best results, throw towards enemy before fuse
-        #:     runs out."
+        #:     self-injury. For best results, throw towards the enemy before the
+        #:     fuse runs out."
         bomb_info: LangStr
 
         def can_help(self, *, app_name: str | LangStr) -> LangStr:
@@ -4968,7 +5005,7 @@ if TYPE_CHECKING:
             """
             ::
 
-                Two-line message about playing with friends.
+                Message about playing with friends.
 
                 English: "These are good to have. {app_name} is most fun with
                 several players and can support up to 8 at a time, which leads
@@ -5040,8 +5077,8 @@ if TYPE_CHECKING:
         #:     deliberately light -- keep the joke rather than translating
         #:     literally.
         #:
-        #:     English: "Weaker than normal bombs, but they'll leave your
-        #:     enemies frozen and extra brittle."
+        #:     English: "Weaker than normal bombs but leave your enemies frozen
+        #:     and particularly brittle."
         powerup_ice_bombs_description: LangStr
 
         #: ::
@@ -5247,6 +5284,33 @@ if TYPE_CHECKING:
 
         #: ::
         #:
+        #:     Shown under a disabled Kick button on the page of a party member
+        #:     who is an admin.
+        #:
+        #:     English: "Admins can't be kicked."
+        cant_kick_admin: LangStr
+
+        #: ::
+        #:
+        #:     Shown under a disabled Kick button on your own page in the party
+        #:     window.
+        #:
+        #:     English: "You can't kick yourself."
+        cant_kick_self: LangStr
+
+        def client_title(self, *, id: str | LangStr) -> LangStr:
+            """
+            ::
+
+                Title of a party member's page in the party window (for anyone
+                but the host); the placeholder is that connection's numeric
+                client id.
+
+                English: "Client {id}"
+            """
+
+        #: ::
+        #:
         #:     Column heading on a player's page above the button showing which
         #:     party member that player plays from.
         #:
@@ -5292,6 +5356,22 @@ if TYPE_CHECKING:
 
         #: ::
         #:
+        #:     Shown under a disabled Kick button when the game host has turned
+        #:     off voting to kick players.
+        #:
+        #:     English: "Kick voting is disabled."
+        kick_voting_disabled: LangStr
+
+        #: ::
+        #:
+        #:     Shown under a disabled Kick button when the game host has turned
+        #:     off kicking players entirely.
+        #:
+        #:     English: "Kicking is disabled."
+        kicking_disabled: LangStr
+
+        #: ::
+        #:
         #:     Shown on the kick-vote page when no vote to kick a player is
         #:     currently running.
         #:
@@ -5300,18 +5380,18 @@ if TYPE_CHECKING:
 
         #: ::
         #:
+        #:     Note shown under the Players heading on a party member's page
+        #:     when they have no players in the game.
+        #:
+        #:     English: "Has no players in the game currently."
+        no_players: LangStr
+
+        #: ::
+        #:
         #:     Shown in the party stats table when there are no players to list.
         #:
         #:     English: "Nobody is here."
         nobody_here: LangStr
-
-        #: ::
-        #:
-        #:     Note on a party member's page when they have no players in the
-        #:     game.
-        #:
-        #:     English: "Not in the game right now."
-        not_in_game: LangStr
 
         #: ::
         #:
@@ -5334,7 +5414,7 @@ if TYPE_CHECKING:
         #:     Ping value on the host's own member and player pages (latency to
         #:     yourself does not apply).
         #:
-        #:     English: "n/a (host)"
+        #:     English: "n/a"
         ping_host: LangStr
 
         #: ::
@@ -5396,6 +5476,13 @@ if TYPE_CHECKING:
 
         #: ::
         #:
+        #:     Value of the Role line on a regular party member's page.
+        #:
+        #:     English: "Member"
+        role_member: LangStr
+
+        #: ::
+        #:
         #:     Button on the kick-vote page that starts a vote among the other
         #:     players on whether to kick (remove) the chosen player from the
         #:     game.
@@ -5411,6 +5498,14 @@ if TYPE_CHECKING:
         #:
         #:     English: "Stats"
         stats_title: LangStr
+
+        #: ::
+        #:
+        #:     Column heading on a player's page above the name of the team that
+        #:     player is on (team games only).
+        #:
+        #:     English: "Team"
+        team_column: LangStr
 
     class StringsInGameMenuGroup:
         """
@@ -5737,7 +5832,7 @@ if TYPE_CHECKING:
             """
             ::
 
-                Rank-number badge (hash + number); substitution-only.
+                Rank-number badge in a league list (hash + number in English).
 
                 English: "#{number}"
             """
@@ -5917,7 +6012,7 @@ if TYPE_CHECKING:
         #:
         #:     Placeholder name while a player is still joining.
         #:
-        #:     English: "<choosing player>"
+        #:     English: "<choosing profile>"
         choosing_player: LangStr
 
         #: ::
@@ -6161,7 +6256,7 @@ if TYPE_CHECKING:
 
                 Series score line reading as wins-to-losses.
 
-                English: "{wincount} games to {losecount}"
+                English: "Games: {wincount}–{losecount}"
             """
 
         #: ::
@@ -6220,7 +6315,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     All-caps "SERIES!" celebration banner.
+        #:     Celebration banner when a series is won.
         #:
         #:     English: "SERIES!"
         series: LangStr
@@ -6309,13 +6404,6 @@ if TYPE_CHECKING:
         #:
         #:     English: "Your party is empty"
         empty: LangStr
-
-        #: ::
-        #:
-        #:     Parenthetical marker for the party host.
-        #:
-        #:     English: "(host)"
-        host: LangStr
 
         #: ::
         #:
@@ -6505,7 +6593,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to add a game in the editor.
+        #:     Button to add a game in the editor.
         #:
         #:     English: "Add Game"
         add_game_button: LangStr
@@ -6589,28 +6677,28 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to delete a playlist.
+        #:     Button to delete a playlist.
         #:
         #:     English: "Delete Playlist"
         delete_playlist: LangStr
 
         #: ::
         #:
-        #:     Two-line button to duplicate a playlist.
+        #:     Button to duplicate a playlist.
         #:
         #:     English: "Duplicate Playlist"
         duplicate_playlist: LangStr
 
         #: ::
         #:
-        #:     Two-line button to edit a game in the editor.
+        #:     Button to edit a game in the editor.
         #:
         #:     English: "Edit Game"
         edit_game_button: LangStr
 
         #: ::
         #:
-        #:     Two-line button to edit a playlist.
+        #:     Button to edit a playlist.
         #:
         #:     English: "Edit Playlist"
         edit_playlist: LangStr
@@ -6706,7 +6794,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to create a new playlist.
+        #:     Button to create a new playlist.
         #:
         #:     English: "New Playlist"
         new_playlist: LangStr
@@ -6727,7 +6815,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to remove a game in the editor.
+        #:     Button to remove a game in the editor.
         #:
         #:     English: "Remove Game"
         remove_game_button: LangStr
@@ -6809,7 +6897,7 @@ if TYPE_CHECKING:
         #:
         #:     Explanation of what tokens are and how to get them.
         #:
-        #:     English: "Tokens are used to speed up Chest unlocks and for other
+        #:     English: "Tokens are used to speed up chest unlocks and for other
         #:     game and account features. You can win Tokens in the game or buy
         #:     them in packs. Or buy a Gold Pass for infinite Tokens and never
         #:     hear about them again."
@@ -6962,6 +7050,16 @@ if TYPE_CHECKING:
 
         #: ::
         #:
+        #:     Button in the advanced settings that opens a form where the
+        #:     player can review and change their choices about how their data
+        #:     is used for advertising. Only shown in regions whose privacy laws
+        #:     require it.
+        #:
+        #:     English: "Ad Privacy Options"
+        ad_privacy_options: LangStr
+
+        #: ::
+        #:
         #:     Checkbox label in Advanced settings letting the game use very
         #:     wide or very tall screen shapes instead of limiting them.
         #:
@@ -6979,7 +7077,7 @@ if TYPE_CHECKING:
         #:
         #:     Checkbox forcing the in-game on-screen keyboard for text entry.
         #:
-        #:     English: "Always Use Internal Keyboard"
+        #:     English: "Always use internal keyboard"
         always_use_internal_keyboard: LangStr
 
         #: ::
@@ -6994,14 +7092,14 @@ if TYPE_CHECKING:
         #:
         #:     Checkbox disabling gyroscope-driven camera motion (mobile).
         #:
-        #:     English: "Disable Camera Gyroscope Motion"
+        #:     English: "Disable camera gyroscope motion"
         disable_camera_gyro: LangStr
 
         #: ::
         #:
         #:     Checkbox disabling camera-shake effects.
         #:
-        #:     English: "Disable Camera Shake"
+        #:     English: "Disable camera shake"
         disable_camera_shake: LangStr
 
         def help_translate(self, *, app_name: str | LangStr) -> LangStr:
@@ -7044,7 +7142,7 @@ if TYPE_CHECKING:
         #:     Checkbox allowing non-TLS server connections (a
         #:     network-workaround option).
         #:
-        #:     English: "Use Insecure Connections"
+        #:     English: "Use insecure connections"
         insecure_connections: LangStr
 
         #: ::
@@ -7059,7 +7157,7 @@ if TYPE_CHECKING:
         #:
         #:     Checkbox auto-kicking idle players.
         #:
-        #:     English: "Kick Idle Players"
+        #:     English: "Kick idle players"
         kick_idle_players: LangStr
 
         #: ::
@@ -7106,21 +7204,21 @@ if TYPE_CHECKING:
         #:
         #:     Checkbox playing demo games when idle.
         #:
-        #:     English: "Show Demos When Idle"
+        #:     English: "Show demos when idle"
         show_demos_when_idle: LangStr
 
         #: ::
         #:
         #:     Checkbox revealing deprecated login options.
         #:
-        #:     English: "Show Deprecated Login Types"
+        #:     English: "Show deprecated login types"
         show_deprecated_login_types: LangStr
 
         #: ::
         #:
         #:     Checkbox showing network ping during games.
         #:
-        #:     English: "Show In-Game Ping"
+        #:     English: "Show in-game ping"
         show_in_game_ping: LangStr
 
         #: ::
@@ -7140,58 +7238,11 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Status line while the translation status loads.
-        #:
-        #:     English: "checking translation status..."
-        translation_checking: LangStr
-
-        def translation_editor(self, *, app_name: str | LangStr) -> LangStr:
-            """
-            ::
-
-                Button linking to the web translation editor.
-
-                English: "{app_name} Translation Editor"
-            """
-
-        #: ::
-        #:
         #:     Button on the help-improve-translations row; opens the feedback
         #:     page.
         #:
         #:     English: "Feedback"
         translation_feedback: LangStr
-
-        #: ::
-        #:
-        #:     Status line when the translation-status query fails.
-        #:
-        #:     English: "translation status unavailable"
-        translation_fetch_error: LangStr
-
-        #: ::
-        #:
-        #:     Checkbox subscribing to translation-update notifications for the
-        #:     user's language.
-        #:
-        #:     English: "Inform me when my language needs updates"
-        translation_inform_me: LangStr
-
-        #: ::
-        #:
-        #:     Status line when the current language has missing/outdated
-        #:     translations.
-        #:
-        #:     English: "** The current language needs updates!! **"
-        translation_needs_updates: LangStr
-
-        #: ::
-        #:
-        #:     Status line when the current language needs no translation
-        #:     updates.
-        #:
-        #:     English: "The current language is up to date; woohoo!"
-        translation_up_to_date: LangStr
 
     class StringsSettingsAudioGroup:
         """
@@ -7308,7 +7359,7 @@ if TYPE_CHECKING:
         #:
         #:     Button starting a stress test.
         #:
-        #:     English: "Run Stress Test"
+        #:     English: "Run stress test"
         run_stress_test: LangStr
 
         #: ::
@@ -7393,7 +7444,7 @@ if TYPE_CHECKING:
         #:     Tiny label for a controller's directional pad in the button
         #:     diagram.
         #:
-        #:     English: "D-Pad"
+        #:     English: "dpad"
         dpad: LangStr
 
         def dpad_numbered(self, *, num: int) -> LangStr:
@@ -7403,7 +7454,7 @@ if TYPE_CHECKING:
                 Label for a numbered directional pad in the controller-setup
                 diagram (2-in-1 devices have two).
 
-                English: (one) "dpad #" / (other) "dpads #"
+                English: (one) "D-pad #" / (other) "D-pad #"
             """
 
         #: ::
@@ -7891,8 +7942,8 @@ if TYPE_CHECKING:
 
                 English: "To use a smart-phone or tablet as a wireless game
                 controller, install the "{remote_app_name}" app on it. Any
-                number of devices can connect to a {app_name} game over Wi-Fi,
-                and it's free!"
+                number of devices can join a game of {app_name} over Wi-Fi, and
+                it's free!"
             """
 
         #: ::
@@ -7987,7 +8038,7 @@ if TYPE_CHECKING:
         #:
         #:     Checkbox showing the on-screen dev-console button.
         #:
-        #:     English: "Show Dev Console Button"
+        #:     English: "Show dev console button"
         show_dev_console_button: LangStr
 
         #: ::
@@ -8419,21 +8470,21 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button label to delete a soundtrack.
+        #:     Button label to delete a soundtrack.
         #:
         #:     English: "Delete Soundtrack"
         delete_soundtrack: LangStr
 
         #: ::
         #:
-        #:     Two-line button label to duplicate a soundtrack.
+        #:     Button label to duplicate a soundtrack.
         #:
         #:     English: "Duplicate Soundtrack"
         duplicate_soundtrack: LangStr
 
         #: ::
         #:
-        #:     Two-line button label to edit a soundtrack.
+        #:     Button label to edit a soundtrack.
         #:
         #:     English: "Edit Soundtrack"
         edit_soundtrack: LangStr
@@ -8449,7 +8500,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Status while loading Music-app playlists.
+        #:     Status while loading playlists from the device's music app.
         #:
         #:     English: "fetching Music App playlists..."
         fetching_itunes: LangStr
@@ -8470,7 +8521,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button label to create a new soundtrack.
+        #:     Button label to create a new soundtrack.
         #:
         #:     English: "New Soundtrack"
         new_soundtrack: LangStr
@@ -8500,7 +8551,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Tiny lowercase "test" button to preview a music entry.
+        #:     Tiny "test" button to preview a music entry.
         #:
         #:     English: "test"
         test: LangStr
@@ -8637,9 +8688,9 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "You can "aim" your punches by spinning left or right.
+        #:     English: "You can 'aim' your punches by spinning left or right.
         #:     This is useful for knocking bad guys off edges or scoring in
-        #:     hockey."
+        #:     Hockey."
         aim_punches: LangStr
 
         #: ::
@@ -8675,7 +8726,7 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "Try 'cooking off' bombs for a second or two before
+        #:     English: "Try 'Cooking off' bombs for a second or two before
         #:     throwing them."
         cook_off_bombs: LangStr
 
@@ -8783,7 +8834,7 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "In hockey, you'll maintain more speed if you turn
+        #:     English: "In Hockey, you'll maintain more speed if you turn
         #:     gradually."
         hockey_turn_gradually: LangStr
 
@@ -8819,8 +8870,8 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "Jumping just before throwing a bomb will make it go
-        #:     higher."
+        #:     English: "You can throw bombs higher if you jump just before
+        #:     throwing."
         jump_before_throw: LangStr
 
         #: ::
@@ -8863,8 +8914,8 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "If you kill an enemy in one hit, you get double
-        #:     points."
+        #:     English: "If you kill an enemy in one hit you get double points
+        #:     for it."
         one_hit_double_points: LangStr
 
         def pickup_flag(self, *, pickup: str | LangStr) -> LangStr:
@@ -8910,7 +8961,7 @@ if TYPE_CHECKING:
         #:
         #:     English: "If your device gets too warm or you'd like to conserve
         #:     battery power, turn down "Visuals" or "Resolution" in
-        #:     Settings->Graphics."
+        #:     Settings->Graphics"
         reduce_visuals_heat: LangStr
 
         def remote_app(self, *, remote_app_name: str | LangStr) -> LangStr:
@@ -8966,9 +9017,9 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "If you get a sticky bomb stuck to you, jump around and
-        #:     spin in circles. You might shake the bomb off, or if nothing
-        #:     else, your last moments will be entertaining."
+        #:     English: "If you get a sticky-bomb stuck to you, jump around and
+        #:     spin in circles. You might shake the bomb off, or if nothing else
+        #:     your last moments will be entertaining."
         sticky_bomb_dance: LangStr
 
         #: ::
@@ -8995,8 +9046,9 @@ if TYPE_CHECKING:
         #:     Gameplay tip shown between rounds, in the game's dry deadpan
         #:     voice.
         #:
-        #:     English: "Throw strength depends on the direction you hold. To
-        #:     toss something gently in front of you, don't hold any direction."
+        #:     English: "Throw strength is based on the direction you are
+        #:     holding. To toss something gently in front of you, don't hold any
+        #:     direction."
         throw_strength_direction: LangStr
 
         #: ::
@@ -9023,7 +9075,7 @@ if TYPE_CHECKING:
         #:     voice.
         #:
         #:     English: "You take damage when you whack your head on things, so
-        #:     try not to whack your head on things."
+        #:     try to not whack your head on things."
         whack_head: LangStr
 
         #: ::
@@ -9138,7 +9190,7 @@ if TYPE_CHECKING:
         #:
         #:     Tutorial: intro to control tips.
         #:
-        #:     English: "Here's a few tips for controlling your character:"
+        #:     English: "Here are a few tips for controlling your character:"
         phrase03: LangStr
 
         def phrase04(self, *, app_name: str | LangStr) -> LangStr:
@@ -9154,14 +9206,14 @@ if TYPE_CHECKING:
         #:
         #:     Tutorial: punch example lead-in.
         #:
-        #:     English: "For example, when you punch,.."
+        #:     English: "For example, when you punch…"
         phrase05: LangStr
 
         #: ::
         #:
         #:     Tutorial: punch damage explanation.
         #:
-        #:     English: "..damage is based on the speed of your fists."
+        #:     English: "…damage is based on the speed of your fists."
         phrase06: LangStr
 
         def phrase07(self, *, name: str | LangStr) -> LangStr:
@@ -9223,7 +9275,7 @@ if TYPE_CHECKING:
 
                 Tutorial: pick-up-and-throw tip.
 
-                English: "You can pick up and throw things such as flags.. or
+                English: "You can pick up and throw things such as flags… or
                 {name}."
             """
 
@@ -9231,7 +9283,7 @@ if TYPE_CHECKING:
         #:
         #:     Tutorial: intro to bombs.
         #:
-        #:     English: "Lastly, there's bombs."
+        #:     English: "Lastly, there are bombs."
         phrase15: LangStr
 
         #: ::
@@ -9433,7 +9485,8 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     The app's name; byte-identical in every language.
+        #:     The app's name as the brand term gives it in each language;
+        #:     substituted into other strings.
         #:
         #:     English: "BombSquad"
         app_name: LangStr
@@ -9545,7 +9598,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Lowercase "not signed in" status indicator.
+        #:     Status indicator for not being signed in.
         #:
         #:     English: "not signed in"
         not_signed_in_status: LangStr
@@ -9594,14 +9647,6 @@ if TYPE_CHECKING:
         #:
         #:     English: "Rank"
         rank: LangStr
-
-        #: ::
-        #:
-        #:     The remote-control companion app's name; byte-identical in every
-        #:     language.
-        #:
-        #:     English: "BombSquad Remote"
-        remote_app_name: LangStr
 
         #: ::
         #:
@@ -9657,7 +9702,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to delete a replay.
+        #:     Button to delete a replay.
         #:
         #:     English: "Delete Replay"
         delete_replay_button: LangStr
@@ -9697,7 +9742,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to rename a replay.
+        #:     Button to rename a replay.
         #:
         #:     English: "Rename Replay"
         rename_replay_button: LangStr
@@ -9764,7 +9809,7 @@ if TYPE_CHECKING:
 
         #: ::
         #:
-        #:     Two-line button to watch a replay.
+        #:     Button to watch a replay.
         #:
         #:     English: "Watch Replay"
         watch_replay_button: LangStr
@@ -9860,11 +9905,9 @@ if TYPE_CHECKING:
         achievement_tnt: TextureHandle
         achievement_wall: TextureHandle
         achievements_icon: TextureHandle
-        action_buttons: TextureHandle
         advanced_icon: TextureHandle
         ali_splash: TextureHandle
         analog_stick: TextureHandle
-        arrow: TextureHandle
         audio_icon: TextureHandle
         bar: TextureHandle
         bg: TextureHandle
@@ -9977,9 +10020,6 @@ if TYPE_CHECKING:
         smoke: TextureHandle
         sparks: TextureHandle
         star: TextureHandle
-        store_character: TextureHandle
-        store_character_easter: TextureHandle
-        store_character_xmas: TextureHandle
         store_icon: TextureHandle
         ticket_roll: TextureHandle
         ticket_roll_big: TextureHandle
@@ -9990,8 +10030,6 @@ if TYPE_CHECKING:
         tokens2: TextureHandle
         tokens3: TextureHandle
         tokens4: TextureHandle
-        touch_arrows: TextureHandle
-        touch_arrows_actions: TextureHandle
         trees_color: TextureHandle
         trophy: TextureHandle
         up_button: TextureHandle
@@ -10002,20 +10040,19 @@ if TYPE_CHECKING:
     #: list in source.
     audio: AudioGroup
 
-    #: The ``meshes`` group - 55 assets (``achievement_outline``,
-    #: ``action_button_bottom``, ``action_button_left``,
-    #: ``action_button_right``, ``action_button_top``, and 50 more). Full list
-    #: in source.
+    #: The ``meshes`` group - 49 assets (``achievement_outline``,
+    #: ``angry_computer_transparent``, ``bomb``, ``bomb_sticky``,
+    #: ``boxing_glove``, and 44 more). Full list in source.
     meshes: MeshesGroup
 
-    #: The ``strings`` group - 1037 strings (``account``, ``achievements``,
-    #: ``app_invite``, ``controls``, ``coop``, and 1032 more). Full list in
+    #: The ``strings`` group - 1041 strings (``account``, ``achievements``,
+    #: ``app_invite``, ``controls``, ``coop``, and 1036 more). Full list in
     #: source.
     strings: StringsGroup
 
-    #: The ``textures`` group - 161 assets (``achievement_boxer``,
+    #: The ``textures`` group - 154 assets (``achievement_boxer``,
     #: ``achievement_cross_hair``, ``achievement_dual_wielding``,
-    #: ``achievement_empty``, ``achievement_flawless_victory``, and 156 more).
+    #: ``achievement_empty``, ``achievement_flawless_victory``, and 149 more).
     #: Full list in source.
     textures: TexturesGroup
 
@@ -10149,13 +10186,7 @@ _TREE = {
     },
     'meshes': {
         'achievement_outline': 'm',
-        'action_button_bottom': 'm',
-        'action_button_left': 'm',
-        'action_button_right': 'm',
-        'action_button_top': 'm',
         'angry_computer_transparent': 'm',
-        'arrow_back': 'm',
-        'arrow_front': 'm',
         'bomb': 'm',
         'bomb_sticky': 'm',
         'boxing_glove': 'm',
@@ -10745,6 +10776,9 @@ _TREE = {
             'joinable_no': (),
             'joinable_yes': (),
             'local_network_description': (),
+            'local_network_permission_needed': (),
+            'local_network_permission_prompt': (),
+            'local_network_settings_instructions': ('app_name',),
             'make_party_private': (),
             'make_party_public': (),
             'manual': (),
@@ -10775,6 +10809,7 @@ _TREE = {
             'private_party_join': (),
             'public': (),
             'public_host_router_config': (),
+            'request_local_network_permission': (),
             'router_forwarding': ('port',),
             'show_my_address': (),
             'start_hosting': (),
@@ -10845,13 +10880,18 @@ _TREE = {
         },
         'host_ui': {
             'account_column': (),
+            'cant_kick_admin': (),
+            'cant_kick_self': (),
+            'client_title': ('id',),
             'connection_column': (),
             'kick_also_removes': ('names',),
             'kick_removes_all': ('names',),
             'kick_vote_ends': ('t',),
+            'kick_voting_disabled': (),
+            'kicking_disabled': (),
             'no_kick_vote': (),
+            'no_players': (),
             'nobody_here': (),
-            'not_in_game': (),
             'not_verified': (),
             'ping_column': (),
             'ping_host': (),
@@ -10862,8 +10902,10 @@ _TREE = {
             'role_admin': (),
             'role_host': (),
             'role_label': (),
+            'role_member': (),
             'start_kick_vote': (),
             'stats_title': (),
+            'team_column': (),
         },
         'in_game_menu': {
             'end_game': (),
@@ -10979,7 +11021,6 @@ _TREE = {
             'chat_message': (),
             'chat_muted': (),
             'empty': (),
-            'host': (),
             'kick_vote': (),
             'mute_chat': (),
             'title': (),
@@ -11064,6 +11105,7 @@ _TREE = {
         },
         'settings': {
             'advanced': {
+                'ad_privacy_options': (),
                 'allow_extreme_aspect_ratios': (),
                 'allow_extreme_aspect_ratios_description': (),
                 'always_use_internal_keyboard': (),
@@ -11086,13 +11128,7 @@ _TREE = {
                 'show_in_game_ping': (),
                 'show_mods_folder': (),
                 'title': (),
-                'translation_checking': (),
-                'translation_editor': ('app_name',),
                 'translation_feedback': (),
-                'translation_fetch_error': (),
-                'translation_inform_me': (),
-                'translation_needs_updates': (),
-                'translation_up_to_date': (),
             },
             'audio': {
                 'music_volume': (),
@@ -11398,7 +11434,6 @@ _TREE = {
             'practice': (),
             'quit_app_confirm': ('app_name',),
             'rank': (),
-            'remote_app_name': (),
             'stats': (),
             'trophies': (),
         },
@@ -11448,11 +11483,9 @@ _TREE = {
         'achievement_tnt': 't',
         'achievement_wall': 't',
         'achievements_icon': 't',
-        'action_buttons': 't',
         'advanced_icon': 't',
         'ali_splash': 't',
         'analog_stick': 't',
-        'arrow': 't',
         'audio_icon': 't',
         'bar': 't',
         'bg': 't',
@@ -11565,9 +11598,6 @@ _TREE = {
         'smoke': 't',
         'sparks': 't',
         'star': 't',
-        'store_character': 't',
-        'store_character_easter': 't',
-        'store_character_xmas': 't',
         'store_icon': 't',
         'ticket_roll': 't',
         'ticket_roll_big': 't',
@@ -11578,8 +11608,6 @@ _TREE = {
         'tokens2': 't',
         'tokens3': 't',
         'tokens4': 't',
-        'touch_arrows': 't',
-        'touch_arrows_actions': 't',
         'trees_color': 't',
         'trophy': 't',
         'up_button': 't',

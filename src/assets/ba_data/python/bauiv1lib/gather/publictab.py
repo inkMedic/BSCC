@@ -11,10 +11,11 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast, override
 
 from bacommon.analytics import ClassicAnalyticsEvent
+from bauiv1lib import _commonassets
+from bauiv1lib import _classicassets
+from bauiv1lib import _builtinassets
 from bauiv1lib.gather import GatherTab
 import bauiv1 as bui
-from bauiv1 import _commonassets, _classicassets
-from bauiv1 import _builtinassets
 import bascenev1 as bs
 
 if TYPE_CHECKING:
@@ -319,16 +320,29 @@ class PingThread(Thread):
         try:
             import socket
 
-            socket_type = bui.get_ip_address_type(self._address)
-            sock = socket.socket(socket_type, socket.SOCK_DGRAM)
-            sock.connect((self._address, self._port))
+            # Go through the system resolver rather than using the raw
+            # address: on IPv6-only networks (NAT64) an IPv4 literal
+            # only works in its synthesized IPv6 form.
+            # (Unresolvable here counts as unreachable.)
+            try:
+                infos = socket.getaddrinfo(
+                    self._address, self._port, type=socket.SOCK_DGRAM
+                )
+            except socket.gaierror:
+                infos = []
 
             accessible = False
             starttime = time.time()
 
+            if infos:
+                family, stype, proto, _canonname, sockaddr = infos[0]
+                sock = socket.socket(family, stype, proto)
+                sock.connect(sockaddr)
+                sock.settimeout(1)
+
             # Send a few pings and wait a second for a response.
-            sock.settimeout(1)
-            for _i in range(3):
+            for _i in range(3 if sock is not None else 0):
+                assert sock is not None
                 sock.send(b'\x0b')
                 result: bytes | None
                 try:
@@ -1306,7 +1320,7 @@ class PublicGatherTab(GatherTab):
                         {'a': server['address'], 'p': server['port'], 'n': server['name'],
                          's': server['players'], 'sm': server['capacity'], 'pd': 0, 'pi': 3000,
                          'sa': None, 'community_server': server} for server in value['servers']]})
-                plus.request('GET', '/v1/servers', None, received)
+                plus.query_servers(received)
                 return
             if DEBUG_SERVER_COMMUNICATION:
                 print('REQUESTING SERVER LIST')

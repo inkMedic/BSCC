@@ -95,6 +95,7 @@ def stage_scripts(destination: Path) -> None:
 
 
 def stage(sdk: str) -> None:
+    from efrotools.python_build_apple import PY_VER_EXACT
     from batools._bundlestage import sync_asset_bundle
     destination = ROOT / 'build/community-ios-stage' / (sdk + ('-offline' if ARGS.offline else ''))
     # Clean staging only; stale scripts or host extensions must never enter IPA.
@@ -114,7 +115,7 @@ def stage(sdk: str) -> None:
                'Ogg.txt': DEPS / 'ogg/COPYING',
                'Vorbis.txt': DEPS / 'vorbis/COPYING',
                'OpenAL-Soft.txt': DEPS / 'openal/COPYING',
-               'Python.txt': pyroot / 'src/Python-3.14.7/LICENSE'}
+               'Python.txt': pyroot / f'src/Python-{PY_VER_EXACT}/LICENSE'}
     for name, path in notices.items():
         shutil.copy2(path, licenses / name)
     sync_asset_bundle(str(ROOT), str(destination), 'store-mobile')
@@ -184,9 +185,10 @@ def main() -> None:
     sources()
     if ARGS.prepare_sources_only:
         return
-    from efrotools.python_build_apple import build
+    from efrotools.python_build_apple import IOS_MIN, PY_VER_EXACT, build
     pyroot = ROOT / f'build/python_apple_{sdk}_arm64'
-    if not (pyroot / 'libpython_merged.a').is_file():
+    if not ((pyroot / 'libpython_merged.a').is_file()
+            and (pyroot / f'src/Python-{PY_VER_EXACT}/LICENSE').is_file()):
         build(str(ROOT), sdk + '.arm64')
     run('make', 'codegen', 'VENV_LOCK=pconfig/requirements_build_lock.txt')
     if not ARGS.compile_only:
@@ -196,7 +198,7 @@ def main() -> None:
     buildroot = ROOT / 'build/community-ios' / variant
     run('cmake', '-G', 'Xcode', '-S', str(ROOT / 'ballisticakit-ios'), '-B', str(buildroot),
         '-DCMAKE_SYSTEM_NAME=iOS', '-DCMAKE_OSX_ARCHITECTURES=arm64',
-        f'-DCMAKE_OSX_SYSROOT={sdk}', '-DCMAKE_OSX_DEPLOYMENT_TARGET=16.0',
+        f'-DCMAKE_OSX_SYSROOT={sdk}', f'-DCMAKE_OSX_DEPLOYMENT_TARGET={IOS_MIN}',
         '-DCMAKE_POLICY_VERSION_MINIMUM=3.5', f'-DAPPLE_SDK={sdk}',
         f'-DCOMMUNITY_PYTHON={sys.executable}', f'-DCOMMUNITY_BUNDLE_ID={ARGS.bundle_id}', f'-DCOMMUNITY_TEAM_ID={ARGS.team_id or ""}',
         f'-DCOMMUNITY_COMPILE_ONLY={"ON" if ARGS.compile_only else "OFF"}',

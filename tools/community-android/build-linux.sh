@@ -3,10 +3,9 @@ set -euo pipefail
 source_root="$(cd "$(dirname "$0")/../.." && pwd)"
 build_root="$HOME/bscn-android-d89c2d90"
 test "$source_root" != "$build_root"
-test "$(git -C "$source_root" rev-parse HEAD)" = d89c2d90cae1593899bd17a1510fef2465acb437
+python3 "$source_root/tools/community-android/verify-upstream.py"
 mkdir -p "$build_root" "$source_root/artifacts/android/logs"
-rsync -a --checksum --no-times --exclude=.git --exclude=build --exclude=.cache --exclude=.venv --exclude=.bootstrap \
-  --exclude=artifacts --exclude=.gradle --exclude=.cxx "$source_root/" "$build_root/"
+bash "$source_root/scripts/sync-community-source.sh"
 cd "$build_root"
 export ANDROID_SDK_ROOT="$HOME/bscn-android-sdk"
 export ANDROID_HOME="$ANDROID_SDK_ROOT"

@@ -15,11 +15,11 @@ from typing import TYPE_CHECKING, override, final
 from efro.dataclassio import dataclass_from_dict
 import babase
 import bauiv1
-from bauiv1 import _classiccatalogassets as uicatalogassets
 import bascenev1
-from bascenev1 import _classicassets
 
 import _baclassic
+from baclassic import _classicassets
+from baclassic import _classiccatalogassets
 from baclassic._music import MusicSubsystem
 from baclassic._accountv1 import AccountV1Subsystem
 from baclassic._net import MasterServerResponseType, master_server_v1_request
@@ -996,8 +996,16 @@ class ClassicAppSubsystem(babase.AppSubsystem):
         return bascenev1.protocol_version()
 
     def play_cheer_sound(self) -> None:
-        """:meta private:"""
-        _classicassets.audio.cheer.get().play()
+        """Play the cheer sound from any context (or none).
+
+        Called from app-timer callbacks with no context set (v1
+        server screen messages), so this uses the context-free
+        bauiv1 sound wrapper; the bascenev1 one demands a scene-v1
+        context and raises a ContextError there.
+
+        :meta private:
+        """
+        _classicassets.audio.cheer.ui().get().play()
 
     def v2_upgrade_window(self, login_name: str, code: str) -> None:
         """:meta private:"""
@@ -1110,8 +1118,9 @@ class ClassicAppSubsystem(babase.AppSubsystem):
     def preload_map_preview_media(self) -> None:
         """Preload media needed for map preview UIs."""
         try:
-            _ = uicatalogassets.meshes.level_select_button_opaque.get()
-            _ = uicatalogassets.meshes.level_select_button_transparent.get()
+            meshes = _classiccatalogassets.meshes
+            _ = meshes.level_select_button_opaque.ui().get()
+            _ = meshes.level_select_button_transparent.ui().get()
             for maptype in list(self.maps.values()):
                 _ = maptype.get_preview_texture()
         except Exception:

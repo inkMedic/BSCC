@@ -68,13 +68,23 @@ def main() -> None:
     action = sys.argv[1]
     DEPS.mkdir(parents=True, exist_ok=True)
     if action == 'python':
-        from efrotools.python_build_android import build
-        if not (ROOT / 'build/python_android_arm64_debug/build/usr/lib/libpython3.14d.a').is_file():
+        from efrotools.python_build_android import PY_VER_EXACT, build
+        pyroot = ROOT / 'build/python_android_arm64_debug'
+        sysroot = pyroot / f'src/Python-{PY_VER_EXACT}/Android/sysroot/usr'
+        if not ((pyroot / 'build/usr/lib/libpython3.14d.a').is_file()
+                and (sysroot / 'lib/libzstd.a').is_file()):
             build(str(ROOT), 'arm64', True)
     elif action == 'audio':
-        from efrotools.openalbuildandroid import build_openal
-        if not (ROOT / 'build/openal-android/arm64_release/libopenal.a').is_file():
-            build_openal('arm64', 'release')
+        from efrotools import openalbuildandroid
+        # Invalidate both archives on version bumps and upstream patch changes.
+        audio = ROOT / 'build/openal-android'
+        stamp = audio / 'arm64_release/.community-builder-sha256'
+        fingerprint = hashlib.sha256(Path(openalbuildandroid.__file__).read_bytes()).hexdigest()
+        if not ((audio / 'arm64_release/libopenal.a').is_file()
+                and (audio / 'arm64_release_oboe/liboboe.a').is_file()
+                and stamp.is_file() and stamp.read_text() == fingerprint):
+            openalbuildandroid.build_openal('arm64', 'release')
+            stamp.write_text(fingerprint)
         PREFIX.joinpath('lib').mkdir(parents=True, exist_ok=True)
         PREFIX.joinpath('include').mkdir(parents=True, exist_ok=True)
         shutil.copytree(ROOT / 'build/openal-android/arm64_release/include/AL', PREFIX / 'include/AL', dirs_exist_ok=True)
@@ -91,13 +101,14 @@ def main() -> None:
         from batools._bundlestage import sync_asset_bundle
         stage = ROOT / 'build/community-stage'
         scripts = stage / 'ba_data/python'
-        shutil.copytree(ROOT / 'src/assets/ba_data/python', scripts, dirs_exist_ok=True,
+        # Old feature-set wrappers can require asset versions no longer bundled.
+        if scripts.exists():
+            shutil.rmtree(scripts)
+        shutil.copytree(ROOT / 'src/assets/ba_data/python', scripts,
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
         for package in ('efro', 'bacommon'):
             shutil.copytree(ROOT / 'tools' / package, scripts / package, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for obsolete in ('bauiv1lib/community_progression.py', 'bacommon/docui/routes/communityleague.py'):
-            (scripts / obsolete).unlink(missing_ok=True)
         # Pure Python runtime packages from the upstream hash-locked venv.
         # Never copy host ELF modules into an Android package.
         site = ROOT / '.venv/lib/python3.14/site-packages'
@@ -117,7 +128,8 @@ def main() -> None:
             if path.is_file() and path.name != 'content-version.txt':
                 sha.update(path.relative_to(stage).as_posix().encode())
                 sha.update(hashlib.sha256(path.read_bytes()).digest())
-        (stage / 'content-version.txt').write_text('23079-v2-' + sha.hexdigest() + '\n')
+        build_number = json.loads((ROOT / 'pconfig/projectconfig.json').read_text())['engine_build_number']
+        (stage / 'content-version.txt').write_text(f'{build_number}-v2-{sha.hexdigest()}\n')
     else:
         raise RuntimeError('Unknown dependency stage')
 

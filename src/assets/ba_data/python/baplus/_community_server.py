@@ -90,7 +90,10 @@ class CommunityServer:
         import bascenev1 as bs
         roster = bs.get_game_roster()
         values = _baplus.party_state()
-        native = {} if values is None else dict(name=values[5], capacity=values[4], device_capacity=max(1, values[2] - 1))
+        # Dedicated servers no longer consume a party slot. A playable
+        # host still counts and is represented by client_id -1.
+        host_slot = int(any(row.get('client_id') == -1 for row in roster))
+        native = {} if values is None else dict(name=values[5], capacity=values[4], device_capacity=max(1, values[2] - host_slot))
         # Roster rows are devices; a device can contain multiple players.
         state = dict(name=native.get('name') or os.environ.get('COMMUNITY_SERVER_NAME', 'Community'),
                      players=sum(len(row.get('players', [])) for row in roster),

@@ -1,8 +1,8 @@
 # 社区 Android 工程：构建、安装与排错
 
 本工程以 `efroemling/ballistica` 提交
-`d89c2d90cae1593899bd17a1510fef2465acb437` 为唯一上游基线。
-引擎 1.8.5，build 23079，Python API 9；场景协议 HostMin 56、ClientMin 24、Max 57。
+`f5135cbc0bec9e562b4a0dc4686baee987738447` 为上游基线。
+引擎 1.8.11，build 23106，Python API 9，场景协议 HostMin 57、ClientMin 24、Max 57。
 未移入 iOS 仓库的代码、资源或二进制。
 
 当前实际构建和验收状态见 `android-community-acceptance.md`。编译成功不代表真机对局已经通过。
@@ -19,20 +19,20 @@ Windows 负责编辑、PowerShell 入口、ADB 和产物保存；所有编译均
 | Android SDK | compile/target 35，min 24，Build Tools 35.0.0 |
 | NDK | 28.2.13676358（r28c），Linux x86_64 宿主，arm64-v8a 目标 |
 | Native CMake | SDK CMake 3.22.1；依赖构建宿主 CMake 4.2.3 |
-| CPython | 目标 3.14.7 Debug / Py_DEBUG；上游源码交叉编译，扩展静态链接 |
+| CPython | 目标 3.14.10 Debug / Py_DEBUG，上游源码交叉编译，扩展静态链接 |
 | Python 构建工具宿主 | Linux CPython 3.14.4，uv 0.9.4，clang-format 21.1.0 |
 | SDL | release-3.2.24，源码构建 |
-| OpenAL Soft / Oboe | 1.25.2 / 1.11.0，沿用固定引擎提交中的补丁 |
+| OpenAL Soft / Oboe | 1.25.2 / 1.11.2，沿用固定引擎提交中的补丁 |
 | Ogg / Vorbis | 1.3.6 / 1.3.7，源码构建，浮点 Vorbis 后端 |
-| 资源 | `a-0.babuiltinassets.261028`，及脚本声明的固定资源包；`store-mobile` 集合 |
+| 资源 | `a-0.babuiltinassets.261122` 和脚本声明的固定资源包，使用 `store-mobile` 集合 |
 
 Linux SDK 保存在 `$HOME/bscn-android-sdk`，构建副本在
 `$HOME/bscn-android-d89c2d90`。Windows 工作区仅接收 APK、日志及审计记录。
 脚本不使用 Windows JDK/NDK 交叉编译，也不共享 Windows 和 Linux 的 `.cxx`、Gradle 缓存或目标库。
 
 CPython 依赖版本直接由 `tools/efrotools/python_build_android.py` 固定：
-OpenSSL 3.0.22、zlib 1.3.2、xz 5.8.4、zstd 1.5.7、bzip2 1.0.8、
-libffi 3.8.0、libuuid 2.42.4、SQLite 3.53.4。来源和下载文件摘要见构建依赖清单。
+OpenSSL 3.5.9、zlib 1.4、xz 5.8.4、zstd 1.5.7、bzip2 1.0.8、
+libffi 3.8.0、libuuid 2.42.4、SQLite 3.54.1。来源和下载文件摘要见构建依赖清单。
 
 ## Windows 命令
 
@@ -68,7 +68,7 @@ Debug 包由 Gradle 的 debug signingConfig 签名；私钥留在 Linux 用户�
 音频依赖对应 `build/openal-android/arm64_release` 和 `arm64_release_oboe`。
 不要把这些目录复制到 Windows 再复用为 Linux 缓存。
 
-构建入口检查固定 Git HEAD，但允许本项目的工作区源码修改；完整源码摘要用于区分移植修订。
+构建入口检查当前分支历史是否包含依赖清单锁定的上游提交。WSL 构建目录名沿用旧版，源码版本以构建清单为准。
 普通 `make cmake` 仍属于上游桌面入口，会引用官方 Plus，**不是本工程构建命令**。
 社区构建不执行 prefab / Plus 下载目标，也不链接 `libballisticaplus.a`。
 
@@ -98,7 +98,7 @@ Android Paint/Canvas 提供中文字体测量、纹理和 UTF-8 换行偏移。
 Python 标准库来自目标 CPython 的安装输出；纯 Python 第三方模块取自上游哈希锁定的构建环境。
 
 资源构建采用 `store --form-factor mobile`。普通 `gui-minimal` 不满足离线完整对局要求。
-APK 静态检查会遍历清单中的每个 bucket 和 blob，验证 SHA256、11 个资源包及 ARM64 ELF。
+APK 静态检查会遍历清单中的每个 bucket 和 blob，验证 SHA256、当前资源包集合及 ARM64 ELF。
 资源由上游构建服务取得，仅作为构建输入；运行时离线 Plus 不建立官方账号或云传输。
 资源的适用授权沿用上游 README；本地构建不等于取得公开再分发授权。
 
@@ -125,8 +125,8 @@ APK 静态检查会遍历清单中的每个 bucket 和 blob，验证 SHA256、11
 | 房间凭据、握手、客户端认证查询 | 原生方法明确抛出未实现错误 |
 
 `_env.py` 在社区模式下跳过官方 bootstrap ping。
-原生网络模块、LAN 查询和 UDP 连接代码保留编译；主菜单联机入口在本次离线构建中显示不可用。
-六项宿主单元测试覆盖初始通知、失败回调和离线状态，不代替 Android 原生运行测试。
+离线模式允许加入局域网 IP。社区 SDL 宿主使用 UDP 广播发现附近房间，未接入官方 Java 消息总线的 DNS-SD。
+宿主单元测试覆盖初始通知、失败回调和离线状态，仍需在 Android 设备上测试。
 
 ## 排错
 

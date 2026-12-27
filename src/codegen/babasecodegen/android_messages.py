@@ -180,6 +180,17 @@ MESSAGES: list[Message] = [
         doc='Ad view finished; report network and whether it actually played.',
     ),
     Message(
+        name='AdPrivacyOptionsRequired',
+        direction=Dir.JAVA_TO_NATIVE,
+        fields=[Field('required', BOOL)],
+        doc=(
+            'Whether the ad consent SDK (Google UMP) says users must be'
+            ' able to revisit their ad privacy choices (true in regions'
+            ' with consent rules, e.g. the EEA). Sent after every consent'
+            ' info update; drives the Advanced settings privacy row.'
+        ),
+    ),
+    Message(
         name='DisplayUrlString',
         direction=Dir.JAVA_TO_NATIVE,
         fields=[Field('url', STR)],
@@ -399,6 +410,39 @@ MESSAGES: list[Message] = [
             ' effects (API 29+). Sent once when native init completes.'
         ),
     ),
+    Message(
+        name='LocalNetworkPermissionState',
+        direction=Dir.JAVA_TO_NATIVE,
+        fields=[Field('granted', BOOL), Field('can_request', BOOL)],
+        doc=(
+            "State of Android 17's ACCESS_LOCAL_NETWORK runtime"
+            ' permission (always granted below API 37). can_request is'
+            ' false once the user has denied it for good, when a'
+            ' request no longer shows a dialog and Settings is the'
+            ' only way to grant it. Sent when native init completes,'
+            ' on every resume, and after each request.'
+        ),
+    ),
+    Message(
+        name='NearbyServiceEvent',
+        direction=Dir.JAVA_TO_NATIVE,
+        fields=[
+            Field('added', BOOL),
+            Field('service_type', STR),
+            Field('instance', STR),
+            Field('name', STR),
+            Field('address', STR),
+            Field('port', INT),
+            Field('txt_keys', STR_LIST),
+            Field('txt_values', STR_LIST),
+        ],
+        doc=(
+            'A DNS-SD browse result from NsdManager (see NearbyBrowse):'
+            ' added=true reports an address for a service instance,'
+            ' false that the instance went away. instance identifies it'
+            ' across both. txt_keys/txt_values are its TXT record.'
+        ),
+    ),
     # ---- Native -> Java ----
     Message(
         name='RunMainThreadCall',
@@ -407,6 +451,17 @@ MESSAGES: list[Message] = [
         doc=(
             'Ask Java to schedule a main-thread call by id; the Java side '
             'sends MainThreadCall back to dispatch it on the C++ main thread.'
+        ),
+    ),
+    Message(
+        name='OpenDirExternally',
+        direction=Dir.NATIVE_TO_JAVA,
+        fields=[Field('path', STR)],
+        doc=(
+            'Show a directory in the system file browser. Only dirs inside'
+            ' the mods dir can be shown (via ModsDocumentsProvider); for'
+            ' anything else, or if no browser handles it, the Java side'
+            ' sends back a ScreenMessage with the path instead.'
         ),
     ),
     Message(
@@ -511,6 +566,14 @@ MESSAGES: list[Message] = [
         doc='Show an ad with the given purpose tag.',
     ),
     Message(
+        name='ShowAdPrivacyOptions',
+        direction=Dir.NATIVE_TO_JAVA,
+        doc=(
+            "Show the ad consent SDK's privacy options form, where users"
+            ' can change their ad consent choices.'
+        ),
+    ),
+    Message(
         name='FatalErrorMessage',
         direction=Dir.NATIVE_TO_JAVA,
         fields=[Field('message', STR)],
@@ -555,6 +618,53 @@ MESSAGES: list[Message] = [
             'engine sends false when the construct-mode asset gate opens '
             '(bring-up complete). Devices whose Power HAL wires the '
             'GAME_LOADING power mode can boost clocks for the duration.'
+        ),
+    ),
+    Message(
+        name='RequestLocalNetworkPermission',
+        direction=Dir.NATIVE_TO_JAVA,
+        doc=(
+            "Request Android 17's ACCESS_LOCAL_NETWORK permission. Java"
+            ' sends LocalNetworkPermissionState back with the outcome.'
+        ),
+    ),
+    Message(
+        name='SetLocalNetworkListening',
+        direction=Dir.NATIVE_TO_JAVA,
+        fields=[Field('listening', BOOL)],
+        doc=(
+            "Whether the engine's local-network listener (classic"
+            ' networking / the remote-app server) is up: true while an'
+            ' app-mode wants it and the app is not suspended. Java holds'
+            ' a wifi multicast lock while true; many devices (Pixels'
+            ' among them) drop inbound broadcast without one, which'
+            ' hides us from LAN scans.'
+        ),
+    ),
+    Message(
+        name='NearbyAdvertise',
+        direction=Dir.NATIVE_TO_JAVA,
+        fields=[
+            Field('service_type', STR),
+            Field('port', INT),
+            Field('name', STR),
+            Field('txt_keys', STR_LIST),
+            Field('txt_values', STR_LIST),
+        ],
+        doc=(
+            'Advertise our game socket as a DNS-SD service via'
+            ' NsdManager (replacing any earlier registration of that'
+            ' type); port 0 stops advertising the type.'
+        ),
+    ),
+    Message(
+        name='NearbyBrowse',
+        direction=Dir.NATIVE_TO_JAVA,
+        fields=[Field('service_types', STR_LIST)],
+        doc=(
+            'Browse for these DNS-SD service types via NsdManager,'
+            ' replacing any earlier browse (empty stops browsing).'
+            ' Results come back as NearbyServiceEvent.'
         ),
     ),
     Message(

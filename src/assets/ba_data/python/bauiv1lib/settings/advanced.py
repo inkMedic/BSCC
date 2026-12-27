@@ -27,7 +27,8 @@ from bacommon.docui.routes import (
 from bacommon.langstr import LangStrSpecValue
 from bacommon.locale import LocaleResolved, Locale, language_picker_label
 import bauiv1 as bui
-from bauiv1 import _commonassets, _classicassets
+from bauiv1lib import _commonassets
+from bauiv1lib import _classicassets
 from bauiv1lib.docui import TypedDocUIController
 
 if TYPE_CHECKING:
@@ -176,8 +177,18 @@ class SendTranslationFeedback(
     """Report a translation that could be improved."""
 
 
+@ioprepped
+@dataclass
+class ShowAdPrivacyOptions(AdvancedLocalAction, name='show_ad_privacy_options'):
+    """Show the ad consent SDK's privacy options form."""
+
+
 AnyAdvancedLocalAction = (
-    SetLanguage | ApplySetting | Open | SendTranslationFeedback
+    SetLanguage
+    | ApplySetting
+    | Open
+    | SendTranslationFeedback
+    | ShowAdPrivacyOptions
 )
 
 
@@ -225,6 +236,8 @@ class AdvancedSettingsController(
                 _open(action.target, context)
             case SendTranslationFeedback():
                 bui.open_url('https://www.ballistica.net/feedback')
+            case ShowAdPrivacyOptions():
+                bui.show_ad_privacy_options()
             case _:
                 assert_never(action)
 
@@ -492,6 +505,16 @@ def _page() -> dui2.Response:
     if show_vr_test:
         testing.insert(
             0, _button(setstrs.vr_testing.title.spec, Target.VR_TEST)
+        )
+    # Where an ad consent SDK says the region requires it (the EEA,
+    # for example), users must be able to revisit their ad consent
+    # choices; the SDK supplies the form itself (already translated).
+    if bui.ad_privacy_options_required():
+        testing.append(
+            section_button(
+                _advstrs.ad_privacy_options.spec,
+                ShowAdPrivacyOptions().local(),
+            )
         )
     rows += button_stack(
         [

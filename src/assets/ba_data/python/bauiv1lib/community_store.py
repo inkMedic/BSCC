@@ -9,7 +9,7 @@ import bauiv1 as bui
 import bacommon.docui.v2 as dui
 import bacommon.docui.routes.classicstore as routes
 from bacommon.langstr import LangStrSpecValue
-from bauiv1 import _commonassets, _classicassets
+from bauiv1lib import _commonassets, _classicassets
 
 literal = LangStrSpecValue.literal
 TITLES = {'characters': '角色', 'maps': '地图', 'minigames': '小游戏', 'icons': '图标', 'extras': '其他'}
@@ -85,9 +85,9 @@ def store_page(controller, route):
                 glyph = bui.SpecialChar.TOKEN.value if currency == 'tokens' else bui.SpecialChar.TICKET.value
                 caption = '免费（测试）' if currency == 'test' else (_classicassets.strings.get_tokens.gold_pass.evaluate() if currency == 'gold_pass' else glyph + str(price))
                 rows.append(dui.ButtonRow([dui.Button(literal(caption), action=routes.CommunityPurchaseConfirm(item['id'], currency, price, attempt).replace(), size=(220, 65))]))
-            return dui.Response(page=dui.Page(title=literal('商店'), rows=rows), for_build=23079)
+            return dui.Response(page=dui.Page(title=literal('商店'), rows=rows), for_build=bui.app.env.engine_build_number)
         rows += catalog_rows(items, state, unlockreqs=getattr(route, 'unlockreqs', None))
         rows.append(dui.ButtonRow([dui.Button(_classicassets.strings.resource_type_info.get_tokens.spec, action=routes.GetTokens().local(), size=(220, 65))]))
     except Exception as exc:
         rows = [dui.SubtitleRow(literal(str(exc))), dui.ButtonRow([dui.Button(_commonassets.strings.actions.retry.spec, action=routes.Root().replace())])]
-    return dui.Response(page=dui.Page(title=literal('商店'), rows=rows), for_build=23079)
+    return dui.Response(page=dui.Page(title=literal('商店'), rows=rows), for_build=bui.app.env.engine_build_number)

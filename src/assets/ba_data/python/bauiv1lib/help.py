@@ -7,8 +7,9 @@ from typing import override
 import random
 
 import bauiv1 as bui
-from bauiv1 import _classicassets, _classiccharacterassets
-from bauiv1 import _builtinassets
+from bauiv1lib import _classicassets
+from bauiv1lib import _classiccharacterassets
+from bauiv1lib import _builtinassets
 
 from bauiv1lib.utils import get_screen_margins
 
@@ -430,7 +431,7 @@ class HelpWindow(bui.MainWindow):
         if not app.env.vr:
             txt = _classicassets.strings.help.controllers_info(
                 app_name=_classicassets.strings.ui.app_name,
-                remote_app_name=_classicassets.strings.ui.remote_app_name,
+                remote_app_name=_builtinassets.strings.ui.remote_app_name,
             ).evaluate()
         else:
             txt = _classicassets.strings.help.devices_info(

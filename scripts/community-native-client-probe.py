@@ -213,7 +213,7 @@ def authenticated(value):
                 plus.query_store(queried)
         plus._submit(work, finished)
         return
-    plus.request('GET', '/v1/servers', None, servers)
+    plus.query_servers(servers)
 
 
 plus.authenticate(credentials['login'], credentials['password'], None, authenticated)

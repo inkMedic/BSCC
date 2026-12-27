@@ -18,6 +18,7 @@ from sqlalchemy import create_engine
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'community-backend'))
 from community_backend.models import Server
+from community_backend.schemas import Compatibility
 
 
 def free_port():
@@ -79,7 +80,9 @@ def main():
                 report['directory'] = target
                 account = client.post('/v1/auth/register', json=dict(login='smoke_' + secrets.token_hex(4), password=secrets.token_urlsafe(18), nickname='冒烟测试')).json()
                 headers = {'Authorization': 'Bearer ' + account['access_token']}
-                join = client.post(f'/v1/servers/{sid}/join', headers=headers, json=dict(instance_id=target['instance_id'], join_attempt_id=str(uuid.uuid4()), engine_build=23079, scene_protocol=57, community_protocol=1, assets='23079'))
+                join = client.post(f'/v1/servers/{sid}/join', headers=headers, json=dict(
+                    instance_id=target['instance_id'], join_attempt_id=str(uuid.uuid4()),
+                    **Compatibility().model_dump()))
                 assert join.status_code == 200, join.text
                 report['prepare_ack'] = True
                 report['verified_https_wss'] = True
