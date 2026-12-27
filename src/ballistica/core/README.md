@@ -1,16 +1,4 @@
-# Core Feature Set
+# BCCE Core 功能集
 
-This feature set contains basic state and functionality for the overall
-Ballistica system.
-
-**Core** is a unique feature set in that it is *not* associated with a Python
-module. It instead directly allocates and/or returns itself when its `Import()`
-method is called in C++.
-
-This is because, in 'monolithic' builds (where a complete Ballistica app is
-compiled into a single binary), **core** itself is responsible for bootstrapping
-the Python environment. One can't import something through Python when there's
-no Python.
-
-So the purpose of **core** is to be the bare minimum functionality that needs to
-exist to bootstrap Python.
+`core` 提供引擎启动所需的基本状态和能力。它不对应单独的 Python 模块，在 C++ 中通过 `Import()` 分配或返回实例。
+在单体构建中，`core` 负责引导 Python 环境，因此不能依赖尚未启动的 Python 导入机制完成自身初始化。

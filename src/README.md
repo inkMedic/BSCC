@@ -1,13 +1,12 @@
-# BombSquad-Chinese-Community source
+# BCCE 源码
 
-这里是 BSCC 的引擎和资源源代码。目录结构沿用 Ballistica 上游项目，社区分支的原生 Plus、
-移动端宿主和中文社区功能以本仓库实现为准。
+这里保存 BCCE 的引擎、脚本与资源源代码。目录和模块名沿用 Ballistica 技术结构，社区负责本仓库功能的适配与维护。
 
-这里包含（大部分）参与 BSCC 构建的引擎、原生模块和资源代码。
+- [assets/ba_data/python](assets/ba_data/python)：玩法、界面与客户端 Python 代码；社区服务接口主要在 `baplus/_community*.py`。
+- [ballistica](ballistica)：原生引擎；社区 Plus 入口为 `plus/community_plus.cc`。
+- [assets](assets)：脚本、模型、纹理等资源源文件。
+- [codegen](codegen)：用于生成源代码的输入。
+- [resources](resources)：图标、启动画面等平台资源。
+- [external](external)：第三方代码，保留各自许可证。
 
-### Noteworthy Bits:
-
-- [assets/ba_data/python](assets/ba_data/python): Where most Python code going
-  in to the app lives.
-- [ballistica](ballistica): Where the native (C++, etc.) layer of the app lives.
-- [meta](meta): Code used to generate other code (metaprogramming).
+参与修改前阅读[贡献指南](../CONTRIBUTING.md)。社区客户端、后端与验收说明见[社区文档](../docs/community/README.md)。

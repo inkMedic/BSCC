@@ -1,4 +1,4 @@
-# Classic Feature Set
+# BCCE Classic 功能集
 
-This feature set contains bits which are required to keep old functionality
-going but which should not generally be used for new features.
+本目录提供继承的经典游戏功能及兼容支持。新增功能应结合现有调用关系选择合适的功能集，避免无意扩大历史兼容层的职责。
+修改经典玩法和界面时需同时关注现有脚本与社区服务的兼容性。

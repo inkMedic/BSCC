@@ -1,4 +1,6 @@
-# Ballistica Native Layer Source
+# BCCE 原生引擎
+
+本目录由 BCCE 社区维护，沿用 Ballistica 的功能集、命名空间和模块机制。以下英文技术说明保留引擎结构背景，具体实现以本仓库为准。社区 Plus 的差异见 [plus/README.md](plus/README.md)。
 
 This directory is where most of Ballistica's 'native' layer lives. This code is
 mostly C++ but with a smattering of other languages depending on the platform.
@@ -14,7 +16,7 @@ and often the Python library itself.
 ## Feature Sets and C++
 
 Similar to other places in the engine layout, code here is organized based on
-[feature-sets](../../config/featuresets). Feature-sets make it easy to isolate,
+[feature-sets](../../pconfig/featuresets). Feature-sets make it easy to isolate,
 add, and remove functionality from a Ballistica app at a high level. The only
 subdirectory here *not* associated with a feature-set is 'shared'.
 

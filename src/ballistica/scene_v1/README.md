@@ -1,9 +1,4 @@
-# Scene V1 Feature Set
+# BCCE Scene V1 功能集
 
-Gameplay code for classic BombSquad, as well as app-modes and other support
-classes required to use it.
-
-Note that, ideally, gameplay code (scene version) should live in its own feature
-set and app-mode code should live in another. That way a single app-mode can
-wrangle multiple scene versions. But for historical reasons they're all mixed up
-in this case.
+本目录包含经典炸弹小分队的原生玩法代码，以及使用这些玩法所需的应用模式与支持类，对应 Python 包 `bascenev1`。
+由于历史结构，场景版本逻辑与应用模式仍混合在同一功能集中。社区玩法修改应同时检查 Python 脚本、联机行为和现有模式的兼容性。

@@ -1,8 +1,4 @@
-# Ballistica Tool Config Source
+# BCCE 开发工具配置模板
 
-These configs can be installed via 'make env' in the project root.
-(this should automatically happen as part of other targets such as 'make check')
-
-Some of these are filtered to include an abs path to the project root or other
-dynamically generated data, which is why we use this mechanism instead of simply
-including them as flat files.
+在项目根目录执行 `make env` 可安装这些配置；`make check` 等目标通常也会触发相关准备。
+部分模板包含项目绝对路径等动态信息，因此通过工具生成，而不是直接复制静态文件。请将本机路径和临时配置留在本地。

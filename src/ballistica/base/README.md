@@ -1,3 +1,4 @@
-# Base Feature Set
+# BCCE 基础功能集
 
-Most of the engine lives in this feature set.
+本目录承载引擎的大部分基础能力，包括应用适配、图形、逻辑及支持代码。目录名 `base` 与 Python 模块 `babase` 沿用引擎接口。
+平台行为与渲染修改需按实际影响验证，相关技术资料见 [docs/design](../../../docs/design/)。

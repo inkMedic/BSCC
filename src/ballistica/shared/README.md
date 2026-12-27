@@ -1,8 +1,4 @@
-# Shared Source
+# BCCE 原生共享代码
 
-This is the one directory under **src/ballistica** that does *not* correspond
-to a feature-set. All code in this directory lives in the root 'ballistica'
-namespace and can be used by any feature-set.
-
-Likewise, code here must be sure to not have any dependencies on any
-feature sets aside from 'core'.
+本目录不对应独立功能集，代码位于根 `ballistica` 命名空间，可供各功能集使用。
+共享代码不得依赖 `core` 之外的功能集，以维持引擎的依赖方向。

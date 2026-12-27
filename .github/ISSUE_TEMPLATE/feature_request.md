@@ -1,20 +1,23 @@
 ---
-name: Feature request
-about: Suggest an idea for BombSquad
-title: Feature Request
+name: 功能与内容建议
+about: 为 BCCE 提出玩法、中文内容、客户端、社区服务或维护建议
+title: ''
 labels: enhancement
 assignees: ''
-
 ---
 
-## Description
-Describe feature that you want.
+## 使用场景与问题
 
-## Solution
-A clear and concise description of what you want to happen.
+<!-- 谁在什么情况下遇到了什么问题？ -->
 
-## Alternatives
-A clear and concise description of any alternative solutions or features you've considered.
+## 希望的体验
 
-## Additional context
-Add any other context or screenshots about the feature request here.
+<!-- 描述具体行为，可附草图、截图或玩法示例。 -->
+
+## 可行方案与影响
+
+<!-- 是否影响现有玩法、插件、账号、联机或存档？是否有其他方案？ -->
+
+## 参与方式与资源来源
+
+<!-- 可选：你愿意参与内容制作、开发、翻译、测试或文档中的哪些工作？引用素材请附来源和授权。 -->

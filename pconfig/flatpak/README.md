@@ -1,4 +1,6 @@
-# BombSquad Flatpak
+# BCCE 中的 Flatpak 构建资料
+
+本目录继承了上游 BombSquad 的 Flatpak 清单及发行工具。以下英文资料描述该工具链，包括上游的 Flathub 发布安排；不代表 BCCE 已拥有对应的 Flathub 发布渠道。现有应用 ID `net.froemling.bombsquad` 仍是继承标识，社区独立发行前需要另行评估标识、资源授权和发布配置。BCCE 实际产物以本仓库工作流及运行结果为准。
 
 This directory holds everything needed to package BombSquad as a Flatpak
 (`net.froemling.bombsquad`), both for local/CI test builds and for

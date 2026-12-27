@@ -1,8 +1,7 @@
-# Plus Feature Set
+# BCCE 社区 Plus
 
-Bits of the engine related to things like Ballistica accounts and cloud
-functionality. Due to its sensitive nature, source code to this part of the
-engine is not available publicly. It is instead distributed as precompiled
-static libraries which can be linked in with the rest of the open sourced
-engine. The Plus feature can be removed from spinoff projects in order to create
-a 100% open-source project.
+本目录包含 Plus 功能集及社区原生入口 [community_plus.cc](community_plus.cc)。BCCE 使用仓库内的社区实现对接客户端和独立后端，不能再沿用上游“Plus 源码不公开、仅以预编译库分发”的说明描述本项目。
+
+客户端服务逻辑见 [baplus](../../assets/ba_data/python/baplus/)，账号、服务器目录和进度接口见[社区协议](../../../docs/community/protocol.md)。
+实现范围、上游接口差异和替代状态见 [Plus 审计](../../../docs/community/plus-audit.md)，可用性以[验收记录](../../../docs/community/acceptance.md)为准。
+社区 Plus 的存在不代表上游商业服务、预构建依赖或受限资源都已替换。

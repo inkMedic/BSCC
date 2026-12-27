@@ -1,4 +1,6 @@
-# Ballistica Feature Sets
+# BCCE 功能集配置
+
+BCCE 沿用 Ballistica 的功能集机制。以下约定用于保持构建、原生模块和 Python 包之间的对应关系；技术标识不随项目展示名称更改。
 
 This directory contains a config file for each feature-set in the project.
 Feature sets are high level subsets of an engine or app which can be easily

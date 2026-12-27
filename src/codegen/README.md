@@ -1,6 +1,4 @@
-# Ballistica Codegen Source
+# BCCE 代码生成输入
 
-Code in this directory is used for Ballistica's 'codegen' build targets.
-These targets generate source code using other source code as inputs.
-
-
+本目录包含引擎 `codegen` 构建目标使用的输入，以已有源码或定义生成其他源码。
+修改生成行为时应更新源输入和生成工具，并通过对应构建目标核对输出，避免只修改生成文件。

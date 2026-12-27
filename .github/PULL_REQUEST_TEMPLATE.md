@@ -1,40 +1,22 @@
-<!--
+## 解决的问题
 
-Thank you for contributing to BombSquad-Chinese-Community!
+<!-- 描述 BCCE 玩家或维护者遇到的问题、原因及改动后的行为。关联 Issue：Closes #编号。 -->
 
-This repository is a community branch of Ballistica with an independent product direction.
-Please describe any upstream synchronization impact when your change touches shared engine code.
+## 改动内容
 
-To ease the process of reviewing your PR, make sure to complete the following steps.
+<!-- 说明客户端、玩法、中文内容、后端或文档的变化。界面改动可附截图。 -->
 
-共享引擎代码的通用贡献背景仍可参考上游文档：
-https://ballistica.net/wiki/Contributing
--->
+## 验证结果
 
-## Steps
+<!-- 填写实际执行的命令、设备/系统和结果；未执行的检查及原因也请说明。 -->
 
-- [ ] Write a good description of what your PR does (and WHY it does it).
-- [ ] Add yourself to CONTRIBUTORS if you are a new contributor.
-- [ ] Add a CHANGELOG entry if your change is non-trivial.
-- [ ] Ensure `make preflight` completes successfully.
+## 兼容性与来源
 
-## Description
+<!-- 是否涉及协议、数据库迁移、插件 API、配置或存档？来自上游的修改附来源，新增资源注明授权。 -->
 
+## 提交检查
 
-## Type of Changes
-<!-- Leave the corresponding lines for the applicable type of change: -->
-|     | Type                   |
-|-----|------------------------|
-| ✓   | :bug: Bug fix          |
-| ✓   | :sparkles: New feature |
-| ✓   | :hammer: Refactoring   |
-| ✓   | :scroll: Docs          |
-
-## Related Issue
-
-<!--
-If this PR fixes a particular issue, use the following to automatically close that issue
-once this PR gets merged:
-
-Closes #XXX
--->
+- [ ] 已阅读根目录的 `CONTRIBUTING.md`。
+- [ ] 已更新相关文档，用户可感知的变化已记录在 `CHANGELOG_COMMUNITY.md`。
+- [ ] 已说明验证结果及尚未验证的内容。
+- [ ] 已说明上游同步、部署或资源授权影响；不适用的项目已注明。

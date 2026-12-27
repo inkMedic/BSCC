@@ -1,4 +1,4 @@
-# BallisticaKit Resources
+# BCCE 平台资源
 
-This directory should contain sources for a common set of resources such as icons, launch screens, etc.
-Run 'make' to compile and push them to their platform-specific locations.
+本目录保存图标、启动画面等通用平台资源源文件。运行本目录的 `make` 目标可生成并同步对应平台资源，具体行为以 [Makefile](Makefile) 为准。
+社区视觉内容应注明来源与授权。调整后需检查对应平台工程和实际构建中的显示结果；更新说明文档中的项目名称不代表应用内标识已同步更改。

@@ -667,7 +667,44 @@ class ClassicAppMode(AppMode):
             _baclassic.set_root_ui_store_decoration(depiction='')
             if community_user:
                 import json
-                self._set_account_depiction(json.dumps({'_t': 'n', 'j': json.dumps({'b': {'t': community_user['nickname']}}, ensure_ascii=False)}, ensure_ascii=False))
+                from efro.dataclassio import dataclass_to_dict
+
+                # Use the native account capsule art: its bright rim and
+                # soft outer glow stretch around the name with a badge
+                # covering the left end.
+                capsule_texture = dataclass_to_dict(
+                    bacommon.depiction.ImageDepiction(
+                        texture=_commonassets.textures.glow_circle
+                    )
+                )['t']
+                icon_texture = dataclass_to_dict(
+                    bacommon.depiction.ImageDepiction(
+                        texture=_commonassets.textures.account_v2_icon
+                    )
+                )['t']
+                name = {
+                    'b': {
+                        't': community_user['nickname'],
+                        'c': [0.2, 1.0, 0.15],
+                    },
+                    'c': {
+                        'r': 1.6,
+                        'ct': capsule_texture,
+                        'cc': [0.2, 1.0, 0.1, 1.0],
+                        'ce': 0.8,
+                        'it': icon_texture,
+                        'is': 0.8,
+                        'ie': 1.1,
+                        'tg': 1.0,
+                        'ts': 0.0,
+                    },
+                }
+                self._set_account_depiction(
+                    json.dumps(
+                        {'_t': 'n', 'j': json.dumps(name, ensure_ascii=False)},
+                        ensure_ascii=False,
+                    )
+                )
             else:
                 self._set_account_depiction('')
             self._have_account_values = False

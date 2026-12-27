@@ -1,8 +1,15 @@
-# Ballistica Contributors
-(please add your name and info here if you have contributed to the project)
+# BCCE 贡献者与上游致谢
+
+## 中文社区贡献
+
+感谢参与 BCCE 开发、玩法与内容创作、翻译、文档、测试和反馈的社区成员。贡献记录以本仓库提交、Issue 和 PR 为依据；欢迎贡献者在本节添加自己的公开署名与贡献内容。
+
+## Ballistica 上游贡献者
+
+以下保留继承的上游贡献名单。身份描述针对上游项目，不代表 BCCE 的维护安排。
 
 ### Eric Froemling
-- Original BombSquad/Ballistica author and BDFL (benevolent dictator for life).
+- BombSquad / Ballistica 原作者。
 
 ### Dmitry450
 - Modder

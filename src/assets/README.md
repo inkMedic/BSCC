@@ -1,4 +1,5 @@
-# Ballistica Assets
+# BCCE 游戏资源与脚本
 
-This directory contains sources used to build bundled scripts, models,
-textures, etc.
+本目录包含用于构建游戏内脚本、模型、纹理等内容的源文件。玩法、界面和社区客户端代码主要位于 [ba_data/python](ba_data/python/)。
+中文文本、地图、玩法与活动内容由社区持续维护。新增或修改资源时注明来源、作者及授权，并提供游戏内验证方式；保留继承内容的版权和许可。
+资源构建所需的外部输入与预构建文件，以各平台[构建说明](../../docs/README.md)为准。

@@ -1,11 +1,7 @@
-# BombSquad-Chinese-Community tools
+# BCCE 开发工具
 
-这些工具服务于 BSCC 的构建、测试、资源准备和社区发行流程；它们可能继承上游 Ballistica
-工具的名称或目录结构，但不代表本仓库与上游保持相同的构建和发行行为。
+本目录服务于社区构建、测试、资源准备和发行。多数工具运行在开发环境中；`efro`、`bacommon` 等部分包也会随构建打包，供客户端使用。
 
-Code in this directory is used to build or test Ballistica projects but
-(in most cases) is not available *from* a running Ballistica app.
-
-Note that there are exceptions to this rule; some of the Python packages
-here such as 'efro' or 'bacommon' are bundled with builds so can be used
-from tools *and* app code.
+工具沿用 Ballistica 的模块和命令名称。修改时需要评估开发工具及运行时调用方，不能仅为项目更名替换模块标识。
+iOS 社区构建入口见 [community-ios](community-ios/)，整体说明见[文档导航](../docs/README.md)。
+工具所需依赖与命令以仓库当前配置为准；上游云端输入及资源依赖不等于社区已经具备独立替代服务。

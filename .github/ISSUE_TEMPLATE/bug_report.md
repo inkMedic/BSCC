@@ -1,34 +1,33 @@
 ---
-name: Bug report
-about: Create a report to help us improve
-title: Bug
+name: 问题反馈
+about: 报告 BCCE 客户端、社区服务、内容或文档的问题
+title: ''
 labels: bug
 assignees: ''
-
 ---
 
-### Description
-Describe the bug. Do not forget to fill the title.
-Make sure you're running game without any modifications.
+## 问题描述
 
-### Steps to reproduce
-1. Launch BombSquad
-2. Go to '...'
-3. Press '...'
-4. Bug!
+<!-- 描述实际情况和预期结果。 -->
 
-### Expected behavior
-Describe what you think should happen if it's not obvious.
+## 复现步骤
 
-### Machine
-**Platform**: Windows 11 / Ubuntu 22.04 LTS / Android 12 / MyToasterOS 7.3 / ... \
-**BombSquad version**: [1.7.32](https://github.com/efroemling/ballistica/tree/v1.7.32) \
-**Commit**: https://github.com/efroemling/ballistica/tree/978f32f9f098bd0ff1dc64b496ec31cf493ded09
+1.
+2.
+3.
 
-You may specify BombSquad version you're running or refer to the latest commit.
+## 环境与版本
 
-### Screenshots
-Put some screenshots here if needed.
+- BCCE 版本或 Git 提交号：
+- 安装包来源或构建方式：
+- 操作系统、设备型号：
+- 插件、自定义资源及版本（如有）：
+- 连接的社区服务、发生时间与时区（联机或账号问题）：
 
-### Extra
-You may put some extra information here. For example, describe your assumptions about the cause of the bug.
+## 日志与截图
+
+<!-- 请先删除密码、令牌和个人信息。 -->
+
+## 补充信息
+
+<!-- 出现频率、影响范围及是否在无插件环境中复现；无法验证的情况请直接说明。 -->

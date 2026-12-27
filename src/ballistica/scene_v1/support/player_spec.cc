@@ -113,6 +113,12 @@ auto PlayerSpec::GetAccountPlayerSpec() -> PlayerSpec {
       // Or lastly fall back to device name.
       spec.name_ = Utils::GetValidUTF8(
           g_core->platform->GetDeviceName().c_str(), "bsgaps2");
+      // Some Android devices expose a loopback hostname instead of a
+      // meaningful device name. Use a player label while signed out.
+      if (spec.name_.empty() || spec.name_ == "localhost"
+          || spec.name_ == "localhost.localdomain") {
+        spec.name_ = "Local Player";
+      }
     }
   }
   if (spec.name_.size() > 100) {

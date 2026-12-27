@@ -1,14 +1,11 @@
-# BombSquad-Chinese-Community project configuration
+# BCCE 项目配置
 
-这里保存 BSCC 的项目配置。部分配置字段沿用 Ballistica 上游名称，以便复用构建工具；实际
-的版本、社区平台和发行配置以本仓库为准。
+本目录保存社区项目的构建与工具配置。字段和部分包名沿用 Ballistica，以保持工具兼容。
 
-This directory contains overall configuration files for the project.
+- [projectconfig.json](projectconfig.json)：构建工具读取的项目级配置。
+- [spinoffconfig.py](spinoffconfig.py)：继承与派生项目的配置。
+- [featuresets](featuresets/)：引擎功能集定义。
+- [toolconfigsrc](toolconfigsrc/)：开发工具配置模板。
+- `localconfig.json`：仅适用于本机的可选配置，不应提交到仓库。
 
-Noteworthy files:
-- [projectconfig.json](projectconfig.json): Top level settings for the project.
-  Various tools look for values here.
-- [spinoffconfig.py](spinoffconfig.py): Configures how this project can be
-  spun off into other projects and/or what it inherits from a parent project.
-- **localconfig.json**: Optional file influencing behavior only at this
-  location. This file should not be stored in git/etc.
+修改版本、平台或发行配置时，更新相关[构建说明](../docs/README.md)并记录实际验证结果。
