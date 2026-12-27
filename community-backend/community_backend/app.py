@@ -520,6 +520,8 @@ def create_app(settings=None):
 
     from .progression import mount_progression
     app.state.account_snapshot = mount_progression(app, sessions, redis, cfg, current_user, server_auth, APIError)
+    from .solo_scores import mount_solo_scores
+    mount_solo_scores(app, sessions, current_user, rate_limit, APIError)
     from .tournaments import mount_tournaments
     mount_tournaments(app, sessions, current_user, APIError, cfg)
     from .rewards import mount_rewards

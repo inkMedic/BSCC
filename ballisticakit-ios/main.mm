@@ -7,6 +7,9 @@
 #include "ballistica/core/platform/platform.h"
 #include "ballistica/core/support/core_config.h"
 #include "ballistica/shared/ballistica.h"
+#if BA_OFFLINE_BUILD
+#include "offline_network.h"
+#endif
 namespace {
 void ConfigureGameAudio() {
   // OpenAL opens a RemoteIO unit without configuring the app's session.
@@ -47,12 +50,26 @@ int main(int argc, char** argv) {
     NSBundle* bundle = NSBundle.mainBundle;
     setenv("BA_COMMUNITY", "1", 1);
     setenv("BA_COMMUNITY_IOS", "1", 1);
+#if BA_OFFLINE_BUILD
+    setenv("BA_COMMUNITY_OFFLINE", "1", 1);
+    unsetenv("COMMUNITY_API_URL");
+    unsetenv("COMMUNITY_ALLOW_HTTP");
+    unsetenv("COMMUNITY_SERVER_KEY");
+    if (PySys_AddAuditHook(CommunityOfflineAudit, nullptr) < 0) {
+      NSLog(@"Cannot install offline network policy");
+      return 1;
+    }
+#else
+    unsetenv("BA_COMMUNITY_OFFLINE");
+#endif
     setenv("BA_COMMUNITY_TABLET",
            UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? "1" : "0", 1);
+#if !BA_OFFLINE_BUILD
     NSString* url = [bundle objectForInfoDictionaryKey:@"CommunityAPIURL"];
     if (url.length) setenv("COMMUNITY_API_URL", url.UTF8String, 1);
     if ([[bundle objectForInfoDictionaryKey:@"CommunityAllowHTTP"] boolValue])
       setenv("COMMUNITY_ALLOW_HTTP", "1", 1);
+#endif
     NSUserDefaults* defaults = NSUserDefaults.standardUserDefaults;
     NSString* uuid = [defaults stringForKey:@"CommunityInstallID"];
     if (!uuid) {

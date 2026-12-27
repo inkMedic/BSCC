@@ -199,17 +199,18 @@ class GatherWindow(bui.MainWindow):
         )
 
         # Build up the set of tabs we want.
+        offline = getattr(plus, 'community_offline', False)
         tabdefs: list[tuple[GatherWindow.TabID, bui.Lstr | bui.LangStr]] = [
             (self.TabID.ABOUT, _classicassets.strings.gather.about)
-        ]
-        if plus.get_v1_account_misc_read_val('enablePublicParties', True):
+        ] if not offline else []
+        if not offline and plus.get_v1_account_misc_read_val('enablePublicParties', True):
             tabdefs.append(
                 (
                     self.TabID.INTERNET,
                     _classicassets.strings.gather.public,
                 )
             )
-        if not getattr(plus, 'community_online', False):
+        if not offline and not getattr(plus, 'community_online', False):
             tabdefs.append((self.TabID.PRIVATE, _classicassets.strings.gather.private))
         tabdefs.append(
             (self.TabID.NEARBY, _classicassets.strings.gather.nearby)
@@ -369,7 +370,11 @@ class GatherWindow(bui.MainWindow):
             for tab in self._tabs.values():
                 tab.restore_state()
 
-            current_tab = self.TabID.INTERNET if getattr(bui.app.plus, 'community_online', False) else self.TabID.ABOUT
+            current_tab = (
+                self.TabID.NEARBY if getattr(bui.app.plus, 'community_offline', False)
+                else self.TabID.INTERNET if getattr(bui.app.plus, 'community_online', False)
+                else self.TabID.ABOUT
+            )
             gather_tab_val = bui.app.config.get('Gather Tab')
             try:
                 stored_tab = self.TabID(gather_tab_val)

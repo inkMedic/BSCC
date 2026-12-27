@@ -1,5 +1,43 @@
 # 社区 iOS 构建
 
+## 离线版（本地 / 局域网）
+
+```bash
+.venv/bin/python tools/community-ios/build.py --offline
+```
+
+离线版产物为 `artifacts/ios/ballistica-community-offline-arm64-unsigned.ipa`。
+应用名称“炸弹小分队离线版”，默认 Bundle ID 为
+`org.ballistica.community.ios.offline`，可与在线版并存，使用独立的本地存档。
+签名方式与下文相同；不指定 Team 时需要自行重签后安装。
+
+`--offline` 使用独立的 `iphoneos-offline` 编译及资源目录，不能与
+`--api-url` / `--allow-http` 同用，也不继承环境中的 API 地址。
+该构建通过原生常量选择离线 Plus，不读取或保存 Keychain 登录凭据，不恢复登录。
+集会仅保留“附近”和“手动”，支持局域网发现、IP 直连与收藏；保留本地游戏、
+玩家档案和本地进度。需额外下载资源或强制账号认证的房间无法加入。
+
+网络限制同时作用于原生 UDP 和 Python 传输：仅允许 RFC1918、回环、链路本地、
+IPv6 ULA 及局域网发现地址，拒绝公网 IP、域名解析、HTTP 服务和在线页面。
+匿名 LAN 握手不携带账号令牌；无法取得强制认证房间的入场凭据。
+这属于应用内的联网限制，不会修改手机的系统网络设置。
+
+电脑侧验证：
+
+```bash
+.venv/bin/python -m unittest tests.test_community_android_offline \
+  tests.test_community_ios_scripts tests.test_community_offline_network
+```
+
+原生网络策略测试实际验证本地 UDP 双向收发、公网 TCP/UDP 与 DNS/HTTP 拒绝，
+不代替 iPhone 真机上的本地对局、局域网发现、加入和离开测试。
+
+2026-12-02 离线包构建：iPhone ARM64 Release 编译通过，未签名 IPA
+74,811,197 字节。ZIP 完整性、3,226 项资源 SHA256、432 个当前游戏脚本及
+原生离线策略标记均检查通过；离线策略与资源暂存测试 15 项通过。
+SHA256：`d16de3ad4aaa7abfab19ab619ee669a14c08794c1dadda6f547ddf89b422b903`。
+核验报告为 `artifacts/ios/offline-ipa-verification.json`；未进行真机安装或游戏验收。
+
 本目标直接构建本仓库的引擎与 `src/ballistica/plus/community_plus.cc`，不链接官方
 Plus，不引入 VR。引擎基线与 Android 相同：1.8.5 / build 23079 / API 9。
 参考了 https://github.com/RYDE-PLAY/BombSquadVR-iOS 的依赖与宿主分层思路，

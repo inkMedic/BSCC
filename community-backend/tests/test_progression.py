@@ -148,3 +148,36 @@ def test_trusted_match_rewards_league_and_replay(context):
     assert league['leaderboard'] and client.get('/v1/league', headers=auth(c)).json()['me'] is None
     altered = body | {'players': [dict(uid=a['user']['uid'], placement=2), dict(uid=b['user']['uid'], placement=1)]}
     assert client.post(url, headers=headers, json=altered).json()['error']['code'] == 'idempotency_conflict'
+
+
+def test_solo_rankings_save_best_stars_and_isolate_boards(context):
+    client, (a, b, _), _, _ = context
+    campaign = 'Test-' + uuid.uuid4().hex
+    base = dict(campaign=campaign, level='Race', config='1p_v2',
+                order='decreasing', score_type='time')
+
+    def submit(account, score, **changes):
+        body = dict(base, request_id=str(uuid.uuid4()), score=score) | changes
+        response = client.post('/v1/solo/scores', headers=auth(account), json=body)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    first = submit(a, 100)
+    assert (first['rank'], first['total'], first['rating']) == (1, 1, 10)
+    for score in [120, 130, 140]:
+        submit(a, score)
+    key = str(uuid.uuid4())
+    second = submit(b, 110, request_id=key)
+    assert (second['rank'], second['total'], second['rating']) == (2, 5, 7.5)
+    assert submit(b, 110, request_id=key) == second
+    assert submit(b, 140)['rank'] == 5
+    assert submit(b, 200)['rating'] == 0
+    progress = client.get('/v1/me/solo-progress', headers=auth(b)).json()['progress']
+    assert progress['campaigns'][campaign]['Race']['rating'] == 7.5
+    assert client.get(second['link']).json()['total'] == 7
+    for change in [dict(config='2p_v2'), dict(config='1p_v3'), dict(level='Other')]:
+        assert submit(a, 250, **change)['total'] == 1
+    points = dict(score_type='points', order='increasing')
+    submit(a, 30, **points)
+    assert submit(b, 25, **points)['rank'] == 2
+    assert submit(b, 30, **points)['rank'] == 1

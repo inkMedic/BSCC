@@ -2,6 +2,8 @@
 import importlib.util
 from pathlib import Path
 import sys
+import os
+import runpy
 import types
 import unittest
 from unittest.mock import Mock, patch
@@ -84,6 +86,15 @@ class OfflinePolicyTest(unittest.TestCase):
         self.drain()
         self.assertIsInstance(responses[0], self.module.CommunicationError)
 
+    def test_lan_auth_offer_returns_immediate_failure_without_credentials(self):
+        accounts = self.module.OfflineAccounts()
+        for optional in (False, True):
+            success, message, reason = accounts.auth_request('host-instance', optional=optional)
+            self.assertFalse(success)
+            self.assertIn('离线版', message)
+            self.assertIsNone(reason)
+        self.assertIsNone(accounts.primary)
+
     def test_builtin_account_profile_can_be_saved_without_official_services(self):
         plus = self.module.CommunityPlusAppSubsystem()
         plus.on_app_loading()
@@ -158,6 +169,21 @@ class OfflinePolicyTest(unittest.TestCase):
                        plus.get_master_server_address):
             with self.assertRaises(self.module.CommunicationError):
                 action()
+
+    def test_offline_binary_selects_offline_subsystem_even_with_api_configuration(self):
+        native = sys.modules['_baplus']
+        native.offline_build = 1
+        base_native = types.ModuleType('_babase')
+        base_native._REACHED_END_OF_MODULE = True
+        sys.modules['babase']._REACHED_END_OF_MODULE = True
+        with patch.dict(sys.modules, {
+            'baplus._community': self.module, '_babase': base_native,
+        }), patch.dict(os.environ, {
+            'BA_COMMUNITY': '1', 'COMMUNITY_API_URL': 'https://example.com',
+        }):
+            result = runpy.run_path(str(ROOT / 'src/assets/ba_data/python/baplus/__init__.py'))
+        self.assertIs(result['PlusAppSubsystem'], self.module.CommunityPlusAppSubsystem)
+        self.assertFalse(result['PlusAppSubsystem'].community_online)
 
 
 if __name__ == '__main__':

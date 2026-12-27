@@ -8,6 +8,9 @@ from bauiv1 import _classicassets
 
 def show_sign_in_prompt(origin_widget: bui.Widget | None = None) -> None:
     """Bring up a prompt telling the user they must sign in."""
+    if getattr(bui.app.plus, 'community_offline', False):
+        bui.screenmessage('离线版不支持登录。', color=(1, 0.7, 0))
+        return
     from bauiv1lib.confirm import ConfirmWindow
 
     ConfirmWindow(
@@ -21,6 +24,9 @@ def show_sign_in_prompt(origin_widget: bui.Widget | None = None) -> None:
 
 
 def _show_account_settings() -> None:
+    if getattr(bui.app.plus, 'community_offline', False):
+        bui.screenmessage('离线版不支持登录。', color=(1, 0.7, 0))
+        return
     if getattr(bui.app.plus, 'community_online', False):
         from bauiv1lib.community_account import CommunityAccountWindow
         bui.app.ui_v1.auxiliary_window_activate(win_type=CommunityAccountWindow,

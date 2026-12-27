@@ -1,6 +1,9 @@
 // Released under the MIT License. See LICENSE for details.
 
 #include "ballistica/base/networking/network_reader.h"
+#if BA_OFFLINE_BUILD
+#include "ballistica/shared/networking/lan_address.h"
+#endif
 
 #include <algorithm>
 #include <memory>
@@ -309,6 +312,10 @@ auto NetworkReader::RunThread_() -> int {
           }
         } else {
           assert(from_size >= 0);
+#if BA_OFFLINE_BUILD
+          // Also covers discovery, ping and remote-controller replies.
+          if (!IsLANAddress(reinterpret_cast<sockaddr*>(&from))) continue;
+#endif
           auto rresult2{static_cast<size_t>(rresult)};
           // If we get *any* data while paused, kill both our sockets (we
           // ping ourself for this purpose).

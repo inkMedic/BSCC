@@ -96,7 +96,7 @@ def stage_scripts(destination: Path) -> None:
 
 def stage(sdk: str) -> None:
     from batools._bundlestage import sync_asset_bundle
-    destination = ROOT / 'build/community-ios-stage' / sdk
+    destination = ROOT / 'build/community-ios-stage' / (sdk + ('-offline' if ARGS.offline else ''))
     # Clean staging only; stale scripts or host extensions must never enter IPA.
     if destination.exists():
         shutil.rmtree(destination)
@@ -125,6 +125,10 @@ def stage(sdk: str) -> None:
 def package(app: Path, output: Path, sdk: str, signed: bool) -> None:
     with (app / 'Info.plist').open('rb') as f:
         info = plistlib.load(f)
+    if info.get('CommunityOffline', False) != ARGS.offline:
+        raise RuntimeError('Packaged app has the wrong offline build setting')
+    if ARGS.offline and (info.get('CommunityAPIURL') or info.get('CommunityAllowHTTP')):
+        raise RuntimeError('Offline app must not contain an enabled API endpoint')
     binary = app / info['CFBundleExecutable']
     run('xcrun', 'lipo', '-verify_arch', 'arm64', str(binary))
     load_commands = subprocess.check_output(['xcrun', 'vtool', '-show-build', str(binary)], text=True)
@@ -152,6 +156,9 @@ def package(app: Path, output: Path, sdk: str, signed: bool) -> None:
                 archive.write(path, f'{prefix}/{app.name}/{path.relative_to(app)}')
     temporary.replace(output)
     report = {'sdk': sdk, 'configuration': ARGS.configuration, 'signed': signed,
+              'offline': ARGS.offline,
+              'network_policy': 'lan-only' if ARGS.offline else 'community-online',
+              'login_enabled': not ARGS.offline,
               'bundle_id': info['CFBundleIdentifier'], 'artifact': output.name,
               'sha256': digest(output), 'xcode': subprocess.check_output(['xcodebuild', '-version'], text=True),
               'git_head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -164,6 +171,8 @@ def main() -> None:
     if sys.platform != 'darwin':
         raise RuntimeError('iOS builds require macOS with full Xcode')
     os.chdir(ROOT)
+    if ARGS.offline and (ARGS.api_url or ARGS.allow_http):
+        raise ValueError('--offline cannot be combined with an API URL or --allow-http')
     if ARGS.api_url:
         parsed = urllib.parse.urlsplit(ARGS.api_url)
         if (parsed.scheme not in ('https', 'http') or not parsed.hostname
@@ -183,7 +192,8 @@ def main() -> None:
     if not ARGS.compile_only:
         run(sys.executable, 'tools/community-android/ensure-assets.py')
         stage(sdk)
-    buildroot = ROOT / 'build/community-ios' / sdk
+    variant = sdk + ('-offline' if ARGS.offline else '')
+    buildroot = ROOT / 'build/community-ios' / variant
     run('cmake', '-G', 'Xcode', '-S', str(ROOT / 'ballisticakit-ios'), '-B', str(buildroot),
         '-DCMAKE_SYSTEM_NAME=iOS', '-DCMAKE_OSX_ARCHITECTURES=arm64',
         f'-DCMAKE_OSX_SYSROOT={sdk}', '-DCMAKE_OSX_DEPLOYMENT_TARGET=16.0',
@@ -191,6 +201,10 @@ def main() -> None:
         f'-DCOMMUNITY_PYTHON={sys.executable}', f'-DCOMMUNITY_BUNDLE_ID={ARGS.bundle_id}', f'-DCOMMUNITY_TEAM_ID={ARGS.team_id or ""}',
         f'-DCOMMUNITY_COMPILE_ONLY={"ON" if ARGS.compile_only else "OFF"}',
         f'-DCOMMUNITY_SIGNING={"YES" if ARGS.team_id else "NO"}',
+        f'-DCOMMUNITY_OFFLINE={"ON" if ARGS.offline else "OFF"}',
+        f'-DCOMMUNITY_OFFLINE_PLIST={"true" if ARGS.offline else "false"}',
+        f'-DCOMMUNITY_DISPLAY_NAME={"炸弹小分队离线版" if ARGS.offline else "炸弹小分队"}',
+        f'-DCOMMUNITY_STAGE={ROOT / "build/community-ios-stage" / variant}',
         f'-DCOMMUNITY_API_URL_XML={escape(ARGS.api_url)}',
         f'-DCOMMUNITY_HTTP_PLIST={"true" if ARGS.allow_http else "false"}')
     if ARGS.configure_only:
@@ -204,8 +218,9 @@ def main() -> None:
     app = buildroot / f'{ARGS.configuration}-{sdk}/BallisticaCommunity.app'
     if ARGS.team_id:
         run('codesign', '--verify', '--deep', '--strict', str(app))
-    name = ('ballistica-community-arm64' + ('-signed' if ARGS.team_id else '-unsigned') + '.ipa'
-            if sdk == 'iphoneos' else 'ballistica-community-simulator-arm64.zip')
+    edition = 'ballistica-community' + ('-offline' if ARGS.offline else '')
+    name = (edition + '-arm64' + ('-signed' if ARGS.team_id else '-unsigned') + '.ipa'
+            if sdk == 'iphoneos' else edition + '-simulator-arm64.zip')
     package(app, ROOT / 'artifacts/ios' / name, sdk, bool(ARGS.team_id))
 
 
@@ -215,11 +230,16 @@ if __name__ == '__main__':
     parser.add_argument('--configuration', choices=('Debug', 'Release'), default='Release')
     parser.add_argument('--team-id', help='Apple team for automatic development signing')
     parser.add_argument('--bundle-id', default='org.ballistica.community.ios')
-    parser.add_argument('--api-url', default=os.environ.get('COMMUNITY_API_URL', ''))
+    parser.add_argument('--offline', action='store_true', help='Disable accounts and Internet; retain local and LAN play')
+    parser.add_argument('--api-url', default=None)
     parser.add_argument('--allow-http', action='store_true', help='Explicit opt-in for LAN HTTP testing')
     parser.add_argument('--jobs', type=int, default=6)
     parser.add_argument('--configure-only', action='store_true', help='Prepare resources and Xcode project without building')
     parser.add_argument('--compile-only', action='store_true', help='Compile without resources; never produce an IPA')
     parser.add_argument('--prepare-sources-only', action='store_true')
     ARGS = parser.parse_args()
+    if ARGS.api_url is None:
+        ARGS.api_url = '' if ARGS.offline else os.environ.get('COMMUNITY_API_URL', '')
+    if ARGS.offline and ARGS.bundle_id == 'org.ballistica.community.ios':
+        ARGS.bundle_id += '.offline'
     main()

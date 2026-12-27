@@ -9,6 +9,56 @@ from pathlib import Path
 from unittest.mock import patch
 
 
+def test_offline_startup_does_not_wait_for_session_restore():
+    """A pending/failed restore cannot keep guests off the main menu."""
+    logic, requests, completed = [], [], []
+    config = type('Config', (dict,), {'commit': lambda self: None})()
+    base = types.ModuleType('babase')
+    base.pushcall = lambda call, **kw: logic.append(call)
+    base.app = types.SimpleNamespace(
+        config=config, on_initial_sign_in_complete=lambda: completed.append(True)
+    )
+    offline = types.ModuleType('baplus._community')
+    offline.CommunityPlusAppSubsystem = type('Plus', (), {
+        '__init__': lambda self: setattr(self, '_initial_notification_sent', False)
+    })
+    offline.OfflineAccounts = type('Accounts', (), {'primary': None})
+    transport = types.ModuleType('baplus._community_http')
+    transport.Transport = type('Transport', (), {})
+    transport.CommunityError = type('Error', (Exception,), {})
+    path = Path(__file__).resolve().parents[2] / 'src/assets/ba_data/python/baplus/_community_online.py'
+    package = types.ModuleType('baplus')
+    package.__path__ = [str(path.parent)]
+    modules = {'babase': base, '_baplus': types.ModuleType('_baplus'),
+               'baplus': package, 'baplus._community': offline,
+               'baplus._community_http': transport}
+    with patch.dict(sys.modules, modules), patch.dict('os.environ', {
+        'COMMUNITY_API_URL': 'https://unreachable.invalid',
+        'COMMUNITY_SERVER_KEY': '',
+    }):
+        spec = importlib.util.spec_from_file_location('offline_startup_fixture', path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        plus = module.CommunityOnlinePlus()
+        plus._submit = lambda work, callback: requests.append((work, callback))
+        try:
+            plus.on_app_loading()
+            assert plus.state == 'restoring'
+            assert len(requests) == 1
+            assert completed == []
+            logic.pop(0)()
+            assert completed == [True]  # No network response has arrived.
+            assert plus.user is None
+            assert plus.accounts.primary is None
+            config['Campaigns']['Easy'] = {'Onslaught Training': {'Complete': True}}
+            requests[0][1](OSError('network unavailable'))
+            assert plus.state == 'signed_out'
+            assert config['Campaigns']['Easy']['Onslaught Training']['Complete']
+            assert not logic  # The restore must not complete startup twice.
+        finally:
+            plus._executor.shutdown(wait=True)
+
+
 def test_client_single_flight_and_logout_cancellation():
     calls, logic = [], queue.Queue()
     identities, sign_in_states = [], []

@@ -64,7 +64,8 @@ class InventoryUIController(
         self._next_selected_profile: str | None = None
         self._player_profiles_only = player_profiles_only
         self._legacy_profiles = False
-        if getattr(bui.app.plus, 'community_online', False):
+        if (getattr(bui.app.plus, 'community_online', False)
+                or getattr(bui.app.plus, 'community_offline', False)):
             # Community profiles use the existing local editor and our own
             # account sync; do not fetch the official inventory page first.
             self._legacy_profiles = True
@@ -108,7 +109,8 @@ class InventoryUIController(
         cloud_ok = False
         show_cloud_toggle = False
 
-        if getattr(bui.app.plus, 'community_online', False) or (self._player_profiles_only and self._legacy_profiles):
+        offline = getattr(bui.app.plus, 'community_offline', False)
+        if offline or getattr(bui.app.plus, 'community_online', False) or (self._player_profiles_only and self._legacy_profiles):
             # Legacy profiles alone need no cloud at all.
             response = dui2.Response(
                 page=dui2.Page(title=profstrs.title.spec if self._player_profiles_only else invstrs.title.spec, rows=[])
@@ -117,7 +119,7 @@ class InventoryUIController(
             # Profiles' toggle, so offer the way back without asking
             # the cloud. (Should it be gone by then, the cloud view
             # falls back to these same profiles, minus the toggle.)
-            show_cloud_toggle = not getattr(bui.app.plus, 'community_online', False)
+            show_cloud_toggle = not offline and not getattr(bui.app.plus, 'community_online', False)
         else:
             # The rest of our inventory (and, for new-enough servers,
             # our cloud profiles) comes from the cloud. The root page

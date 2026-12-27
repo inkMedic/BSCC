@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import String, Boolean, DateTime, ForeignKey, Integer, BigInteger, JSON, UniqueConstraint
+from sqlalchemy import String, Boolean, DateTime, ForeignKey, Integer, BigInteger, JSON, Index, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -23,6 +23,21 @@ class User(Base):
     solo_progress: Mapped[dict] = mapped_column(JSON, default=dict)
     solo_progress_revision: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SoloRun(Base):
+    __tablename__ = 'solo_runs'
+    __table_args__ = (
+        Index('ix_solo_runs_board_id', 'board', 'id'),
+        UniqueConstraint('user_id', 'request_id'),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    board: Mapped[str] = mapped_column(String(64))
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id'))
+    request_id: Mapped[str] = mapped_column(String(36))
+    score: Mapped[int] = mapped_column(BigInteger)
+    lower_is_better: Mapped[bool] = mapped_column(Boolean)
+    result: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Server(Base):

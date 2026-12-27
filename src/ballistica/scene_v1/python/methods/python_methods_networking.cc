@@ -23,6 +23,9 @@
 #include "ballistica/shared/foundation/macros.h"
 #include "ballistica/shared/math/vector3f.h"
 #include "ballistica/shared/networking/sockaddr.h"
+#if BA_OFFLINE_BUILD
+#include "ballistica/shared/networking/lan_address.h"
+#endif
 #include "ballistica/shared/python/python.h"
 #include "ballistica/shared/python/python_macros.h"
 
@@ -493,6 +496,11 @@ static auto PyConnectToParty(PyObject* self, PyObject* args, PyObject* keywds)
         base::BuiltinStrings::Net::InvalidAddress()->Evaluate(), {1, 0, 0});
     Py_RETURN_NONE;
   }
+#if BA_OFFLINE_BUILD
+  if (!IsLANAddress(s.AsSockAddr())) {
+    throw Exception("离线版只能加入局域网 IP 地址。", PyExcType::kValue);
+  }
+#endif
   g_core->logging->Log(LogName::kBaNetworking, LogLevel::kDebug, [&s] {
     return "connect_to_party: enqueuing UDP connect to " + s.AddressString()
            + ":" + std::to_string(s.Port()) + ".";

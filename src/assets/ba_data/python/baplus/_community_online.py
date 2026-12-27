@@ -109,9 +109,10 @@ class CommunityOnlinePlus(CommunityPlusAppSubsystem):
             solo.select_progress(config, '')
             self._notify_initial()
             return
+        # Local play is ready before any account or network request finishes.
+        # Restore credentials in the background without delaying the menu.
+        self._notify_initial()
         self._restore_session()
-        # Network/DNS failure cannot indefinitely stall local startup.
-        babase.apptimer(8, self._notify_initial)
 
     def _restore_session(self):
         self.state = 'restoring'
@@ -255,6 +256,28 @@ class CommunityOnlinePlus(CommunityPlusAppSubsystem):
         import bascenev1 as bs
         tournament_id = kwargs.get('tournament_id')
         session = bs.get_foreground_host_session()
+        if tournament_id is None:
+            if score is None or not getattr(session, 'submit_score', False):
+                babase.pushcall(lambda: callback(None))
+                return
+            campaign, level_name = kwargs['campaign'], kwargs['level']
+
+            def ranked(value):
+                if isinstance(value, Exception):
+                    callback(None)
+                    return
+                level = babase.app.classic.getcampaign(campaign).getlevel(level_name)
+                level.set_rating(value['rating'])
+                babase.app.config.commit()
+                self._sync_solo_progress()
+                value['link'] = Transport().url + value['link']
+                callback(value)
+
+            self.request('POST', '/v1/solo/scores', dict(
+                request_id=str(uuid.uuid4()), campaign=campaign, level=level_name,
+                config=config, score=score, order=kwargs['order'],
+                score_type=kwargs['score_type']), ranked, True)
+            return
         entry_id = getattr(session, 'community_tournament_entry_id', None)
         if (not entry_id or score is None or not session.submit_score
                 or session.tournament_id != tournament_id):

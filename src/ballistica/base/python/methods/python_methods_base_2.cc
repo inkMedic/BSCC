@@ -51,6 +51,10 @@ static auto PyOpenURL(PyObject* self, PyObject* args, PyObject* keywds)
                                    &force_fallback)) {
     return nullptr;
   }
+#if BA_OFFLINE_BUILD
+  g_base->ScreenMessage("离线版不支持打开在线页面。", {1, 0.7f, 0});
+  Py_RETURN_NONE;
+#endif
   if (force_fallback) {
     g_base->ui->ShowURL(address);
   } else {
@@ -106,6 +110,10 @@ static PyMethodDef PyOverlayWebBrowserIsSupportedDef = {
 static auto PyOverlayWebBrowserOpenURL(PyObject* self, PyObject* args,
                                        PyObject* keywds) -> PyObject* {
   BA_PYTHON_TRY;
+#if BA_OFFLINE_BUILD
+  g_base->ScreenMessage("离线版不支持打开在线页面。", {1, 0.7f, 0});
+  Py_RETURN_NONE;
+#endif
   const char* address{};
   static const char* kwlist[] = {"address", nullptr};
   if (!PyArg_ParseTupleAndKeywords(args, keywds, "s",

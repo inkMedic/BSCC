@@ -15,6 +15,7 @@ extern "C" PyObject* BallisticaCommunityIOSRefresh(bool write, const char* value
 #include "ballistica/base/support/plus_soft.h"
 #include "ballistica/base/support/classic_soft.h"
 #include "ballistica/shared/foundation/exception.h"
+#include "ballistica/shared/generic/json_facade.h"
 namespace ballistica::base {
 namespace {
 std::mutex identity_lock;
@@ -24,6 +25,12 @@ auto SetIdentity(PyObject*, PyObject* args) -> PyObject* {
   const char* uid;
   const char* display_name;
   if (!PyArg_ParseTuple(args, "ss", &uid, &display_name)) return nullptr;
+#if BA_OFFLINE_BUILD
+  if (*uid || *display_name) {
+    PyErr_SetString(PyExc_PermissionError, "Accounts are disabled in the offline edition");
+    return nullptr;
+  }
+#endif
   std::scoped_lock lock(identity_lock);
   account_id = uid;
   if (auto* classic = BaseFeatureSet::Import()->classic()) {
@@ -36,6 +43,10 @@ auto SetInstance(PyObject*, PyObject* args) -> PyObject* {
   const char* iid;
   double expiry;
   if (!PyArg_ParseTuple(args, "sd", &iid, &expiry)) return nullptr;
+#if BA_OFFLINE_BUILD
+  PyErr_SetString(PyExc_PermissionError, "Online instances are disabled in the offline edition");
+  return nullptr;
+#endif
   BaseFeatureSet::Import()->SetGlobalAppInstanceUUID(iid, expiry);
   Py_RETURN_NONE;
 }
@@ -56,6 +67,9 @@ auto PartyState(PyObject*, PyObject*) -> PyObject* {
 auto SecureRefresh(PyObject*, PyObject* args) -> PyObject* {
   const char* value = nullptr;
   if (!PyArg_ParseTuple(args, "|z", &value)) return nullptr;
+#if BA_OFFLINE_BUILD
+  Py_RETURN_NONE;  // Never read or save account credentials, including Keychain.
+#endif
 #if BA_PLATFORM_ANDROID
   auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
   auto cls = BallisticaCommunityActivity();
@@ -130,12 +144,23 @@ class CommunityPlus final : public PlusSoftInterface {
     return account_id;
   }
   void ClientInfoQuery(const std::string&, const std::string&, const std::string&, int) override {
+#if BA_OFFLINE_BUILD
+    return;  // LAN players have no service identity to query.
+#endif
     throw Exception("Community room authentication has not been implemented");
   }
   auto CalcV1PeerHash(const std::string&) -> std::string override {
+#if BA_OFFLINE_BUILD
+    return {};
+#endif
     throw Exception("Community room credentials have not been implemented");
   }
-  void V1SetClientInfo(JsonObjBuilder*) override {
+  void V1SetClientInfo(JsonObjBuilder* info) override {
+#if BA_OFFLINE_BUILD
+    // Empty legacy token is an anonymous LAN peer, never an account token.
+    info->Add("tk", "");
+    return;
+#endif
     throw Exception("Community handshake has not been implemented");
   }
   void DoPushSubmitAnalyticsCountsCall(const std::string&) override {}
@@ -149,6 +174,9 @@ extern "C" PyObject* DoPyInit__baplus() {
       "Community Plus; no official Plus binary.", -1, ballistica::base::methods};
   auto* module = PyModule_Create(&def);
   if (!module) return nullptr;
+#if BA_OFFLINE_BUILD
+  PyModule_AddIntConstant(module, "offline_build", 1);
+#endif
   static ballistica::base::CommunityPlus offline;
   ballistica::base::BaseFeatureSet::Import()->SetPlus(&offline);
   return module;

@@ -27,7 +27,12 @@ from baplus._ads import AdsSubsystem
 # subsystem API stays in place; this implementation never starts official
 # account/cloud transports. Desktop upstream builds retain their behavior.
 if os.environ.get('BA_COMMUNITY_ANDROID') == '1' or os.environ.get('BA_COMMUNITY') == '1':
-    from baplus._community_online import CommunityOnlinePlus as PlusAppSubsystem
+    import _baplus
+
+    if getattr(_baplus, 'offline_build', False):
+        from baplus._community import CommunityPlusAppSubsystem as PlusAppSubsystem
+    else:
+        from baplus._community_online import CommunityOnlinePlus as PlusAppSubsystem
 
 __all__ = [
     'AdsSubsystem',

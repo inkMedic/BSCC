@@ -13,6 +13,9 @@
 #include "ballistica/core/logging/logging.h"
 #include "ballistica/core/platform/platform.h"
 #include "ballistica/shared/networking/sockaddr.h"
+#if BA_OFFLINE_BUILD
+#include "ballistica/shared/networking/lan_address.h"
+#endif
 
 namespace ballistica::base {
 
@@ -66,6 +69,9 @@ void Networking::OnAppUnsuspend() {}
 
 void Networking::SendTo(const std::vector<uint8_t>& buffer,
                         const SockAddr& addr) {
+#if BA_OFFLINE_BUILD
+  if (!IsLANAddress(addr.AsSockAddr())) return;
+#endif
   assert(g_base->network_reader);
   assert(!buffer.empty());
 

@@ -909,7 +909,7 @@ class ClassicAppMode(AppMode):
                 win_create_call=lambda: CommunityAccountWindow(origin_widget=bui.get_special_widget('account_button')))
             return
         if getattr(bui.app.plus, 'community_offline', False):
-            bui.screenmessage('当前为离线模式；社区账号尚未接入。', color=(1, 0.7, 0))
+            bui.screenmessage('离线版不支持登录；可本地游玩或加入局域网派对。', color=(1, 0.7, 0))
             return
         from bauiv1lib.account.settings import AccountSettingsWindow
 
@@ -1061,7 +1061,7 @@ class ClassicAppMode(AppMode):
     def _ensure_signed_in(self, *, origin_widget: bui.Widget | None) -> bool:
         """Make sure we're signed in (requiring modern v2 accounts)."""
         if getattr(bui.app.plus, 'community_offline', False):
-            bui.screenmessage('社区在线功能尚未接入。', color=(1, 0.7, 0))
+            bui.screenmessage('离线版不支持账号和在线服务。', color=(1, 0.7, 0))
             return False
         from bauiv1lib.account.signin import show_sign_in_prompt
 

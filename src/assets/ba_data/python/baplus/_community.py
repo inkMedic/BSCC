@@ -18,7 +18,7 @@ from baplus._ads import AdsSubsystem
 
 
 def unavailable() -> CommunicationError:
-    return CommunicationError('社区在线服务尚未接入；当前可使用本地游戏。')
+    return CommunicationError('离线版不支持账号和在线服务；可本地游玩或加入局域网派对。')
 
 
 class OfflineAccounts:
@@ -32,6 +32,13 @@ class OfflineAccounts:
 
     def have_primary_credentials(self) -> bool:
         return False
+
+    def auth_request(
+        self, global_app_instance_id: str, *, optional: bool = False
+    ) -> tuple[bool, str, None]:
+        # Optional-auth LAN hosts immediately fall back to anonymous play;
+        # required-auth rooms receive a clear refusal instead of waiting.
+        return False, '离线版不支持账号认证，请加入允许游客的局域网派对。', None
 
     def set_primary_credentials(self, credentials: str | None) -> None:
         if credentials is not None:
@@ -92,6 +99,9 @@ class OfflineAds(AdsSubsystem):
 
 class CommunityPlusAppSubsystem(PlusAppSubsystem):
     community_offline = True
+    community_online = False
+    user = None
+    state = 'signed_out'
     def __init__(self) -> None:
         self.cloud = OfflineCloud()
         self.accounts = OfflineAccounts()

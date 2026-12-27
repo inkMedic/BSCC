@@ -1,6 +1,9 @@
 // Released under the MIT License. See LICENSE for details.
 
 #include "ballistica/classic/support/classic_app_mode.h"
+#if BA_OFFLINE_BUILD
+#include "ballistica/shared/networking/lan_address.h"
+#endif
 
 #include <algorithm>
 #include <cstdio>
@@ -331,6 +334,9 @@ void ClassicAppMode::HostScanCycle() {
     addr.sin_family = AF_INET;
     addr.sin_port = htons(kDefaultPort);  // NOLINT
     addr.sin_addr.s_addr = htonl(i);      // NOLINT
+#if BA_OFFLINE_BUILD
+    if (!IsLANAddress(reinterpret_cast<sockaddr*>(&addr))) continue;
+#endif
 
     for (int form = 0; form < 2; ++form) {
       auto* send_data =

@@ -3,7 +3,7 @@
 | 调用方/接口 | 用途与本次处理 | 验证方式 |
 | --- | --- | --- |
 | `_baplus` / `SetPlus()` | 自有原生模块安装完整 PlusSoftInterface；Android 与 CMake COMMUNITY_PLUS 共用实现 | APK 原生符号、Headless 加载 |
-| App 生命周期 | 无凭据立即异步完成；恢复登录最多等待 8 秒，不阻塞本地启动；只通知一次 | 离线单测、Headless 启动 |
+| App 生命周期 | 无凭据、断网及恢复登录时均立即异步完成本地启动；登录在后台恢复；只通知一次 | 离线单测、Headless 启动 |
 | `GetAccountID()` / `set_identity()` | 真实后端 UID 同步原生与 Classic V1 展示状态；不会伪造官方账号 | 编译；手机登录待验 |
 | `set_instance()` / `GlobalAppInstanceUUID()` | WSS 心跳确认续租，断线清空；使用本版本要求的 UTC 墙钟秒 | 真实 Headless 目录与准备 |
 | `PushPublicPartyState()` | 原生置脏；逻辑线程每秒采样，网络线程合并状态变化并发送；心跳 10 秒 | 引擎目录冒烟 |

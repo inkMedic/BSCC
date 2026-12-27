@@ -62,6 +62,16 @@ SoloBoard = Annotated[list[SoloScore], Field(max_length=10)]
 SoloScoreVersion = Annotated[dict[PlayerCount, SoloBoard], Field(max_length=32)]
 
 
+class SoloScoreSubmission(Strict):
+    request_id: UUID
+    campaign: ProgressName
+    level: ProgressName
+    config: str = Field(min_length=2, max_length=160)
+    order: Literal['increasing', 'decreasing']
+    score_type: Literal['points', 'time']
+    score: int = Field(strict=True, ge=-(2**63), lt=2**63)
+
+
 class SoloLevel(Strict):
     complete: bool = False
     rating: float = Field(default=0.0, ge=0, allow_inf_nan=False)

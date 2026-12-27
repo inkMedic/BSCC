@@ -873,8 +873,11 @@ class CoopScoreScreen(bs.Activity[bs.Player, bs.Team]):
         # (v1 sign-in state on purpose: scores are submitted to the v1
         # master server.)
         if plus.get_v1_account_state() != 'signed_in':
-            # We expect this only in kiosk mode; complain otherwise.
-            if not arcade_or_demo:
+            # Community guests can finish local games without an account.
+            if not arcade_or_demo and not (
+                getattr(plus, 'community_online', False)
+                or getattr(plus, 'community_offline', False)
+            ):
                 logging.error('got not-signed-in at score-submit; unexpected')
             bs.pushcall(bs.WeakCallStrict(self._got_score_results, None))
         else:
@@ -1540,8 +1543,8 @@ class CoopScoreScreen(bs.Activity[bs.Player, bs.Team]):
                 if total == 1
                 else 10.0 * (1.0 - (float(rank - 1) / (total - 1)))
             )
-            player_rank = self._show_info['results']['playerRank']
-            best_player_rank = self._show_info['results']['bestPlayerRank']
+            player_rank = self._show_info['results'].get('playerRank')
+            best_player_rank = self._show_info['results'].get('bestPlayerRank')
         else:
             error = False
             rating = None
@@ -1704,11 +1707,10 @@ class CoopScoreScreen(bs.Activity[bs.Player, bs.Team]):
                         transition_delay=1.0,
                     ).autoretain()
         else:
-            assert rating is not None
             ZoomText(
                 (
                     f'{rating:.1f}'
-                    if available
+                    if rating is not None
                     else _commonassets.strings.status.unavailable_status
                 ),
                 flash=True,
@@ -1721,7 +1723,7 @@ class CoopScoreScreen(bs.Activity[bs.Player, bs.Team]):
                 jitter=1.0,
             ).autoretain()
 
-            if available:
+            if rating is not None:
                 if rating >= 9.5:
                     stars = 3
                 elif rating >= 7.5:

@@ -602,6 +602,23 @@ class Chooser:
             input_device, is_remote=is_remote, is_test_input=is_test_input
         )
 
+        # Guests use random names; cached account/custom profiles must not
+        # expose a previous account or the device hostname. Keep saved
+        # profiles intact so signing in can offer them again.
+        plus = app.plus
+        guest_random_only = (
+            not is_remote
+            and self.lobby.fixed_profiles is None
+            and plus is not None
+            and (
+                getattr(plus, 'community_online', False)
+                or getattr(plus, 'community_offline', False)
+            )
+            and plus.get_v1_account_state() != 'signed_in'
+        )
+        if guest_random_only:
+            self._profiles = {}
+
         # Filter out any characters we're unaware of. These profiles can
         # arrive over the wire from clients, so a malformed 'character'
         # value (e.g. an unhashable list) must not be allowed to reach
@@ -642,6 +659,7 @@ class Chooser:
             not is_remote
             and not is_test_input
             and not arcade_or_demo
+            and not guest_random_only
             and (not fixed or fixed_editable)
         ):
             self._profiles['_edit'] = {}
@@ -948,7 +966,20 @@ class Chooser:
             clamp = not full
         elif name == '__account__':
             try:
-                name = self._sessionplayer.inputdevice.get_v1_account_name(full)
+                device = self._sessionplayer.inputdevice
+                plus = babase.app.plus
+                if not device.is_remote_client and (
+                    getattr(plus, 'community_online', False)
+                    or getattr(plus, 'community_offline', False)
+                ):
+                    # Resolve the current identity, never a cached device name.
+                    name = (
+                        plus.get_v1_account_display_string(full)
+                        if plus.get_v1_account_state() == 'signed_in'
+                        else device.get_default_player_name()
+                    )
+                else:
+                    name = device.get_v1_account_name(full)
             except Exception:
                 logging.exception('Error getting account name for chooser.')
                 name = 'Invalid'

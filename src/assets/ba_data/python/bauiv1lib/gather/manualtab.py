@@ -345,6 +345,16 @@ class ManualGatherTab(GatherTab):
         bui.textwidget(edit=txt2, on_submit_call=btn.activate)
         v -= 45
 
+        if getattr(bui.app.plus, 'community_offline', False):
+            bui.textwidget(
+                parent=self._container,
+                position=(c_width * 0.5, v), size=(0, 0),
+                text='仅支持局域网 IP 地址；设备需连接同一 Wi-Fi 或热点。',
+                h_align='center', scale=0.8, maxwidth=c_width * 0.9,
+                color=(0.6, 1.0, 0.6),
+            )
+            return
+
         self._check_button = bui.textwidget(
             parent=self._container,
             size=(250, 60),

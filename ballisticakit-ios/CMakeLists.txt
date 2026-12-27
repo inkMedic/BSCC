@@ -11,6 +11,16 @@ set(PYROOT "${ROOT}/build/python_apple_${APPLE_SDK}_arm64")
 set(BA_SRC_ROOT "${ROOT}/src")
 set(ODE_SRC_ROOT "${BA_SRC_ROOT}/external/open_dynamics_engine-ef")
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+option(COMMUNITY_OFFLINE "Build without accounts or Internet access" OFF)
+if(NOT DEFINED COMMUNITY_STAGE)
+  set(COMMUNITY_STAGE "${ROOT}/build/community-ios-stage/${APPLE_SDK}")
+endif()
+if(NOT DEFINED COMMUNITY_DISPLAY_NAME)
+  set(COMMUNITY_DISPLAY_NAME "炸弹小分队")
+endif()
+if(NOT DEFINED COMMUNITY_OFFLINE_PLIST)
+  set(COMMUNITY_OFFLINE_PLIST false)
+endif()
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
@@ -33,6 +43,9 @@ add_library(common_deps INTERFACE)
 target_include_directories(common_deps INTERFACE "${BA_SRC_ROOT}" "${CMAKE_CURRENT_LIST_DIR}")
 target_compile_options(common_deps INTERFACE -include "${CMAKE_CURRENT_LIST_DIR}/buildconfig_ios.h")
 target_compile_definitions(common_deps INTERFACE $<$<CONFIG:Debug>:BA_DEBUG_BUILD=1>)
+if(COMMUNITY_OFFLINE)
+  target_compile_definitions(common_deps INTERFACE BA_OFFLINE_BUILD=1)
+endif()
 # Read the same fixed source blocks as the Android community build. Do not
 # evaluate upstream desktop dependency discovery or proprietary Plus linkage.
 file(READ "${ROOT}/ballisticakit-cmake/CMakeLists.txt" upstream)
@@ -88,6 +101,6 @@ set_target_properties(BallisticaCommunity PROPERTIES
 if(NOT COMMUNITY_COMPILE_ONLY)
 add_custom_command(TARGET BallisticaCommunity POST_BUILD
   COMMAND "${COMMUNITY_PYTHON}" "${ROOT}/tools/community-ios/stage_bundle.py"
-    "${ROOT}/build/community-ios-stage/${APPLE_SDK}" "$<TARGET_BUNDLE_DIR:BallisticaCommunity>"
+    "${COMMUNITY_STAGE}" "$<TARGET_BUNDLE_DIR:BallisticaCommunity>"
   COMMENT "Staging Python, scripts and verified mobile assets")
 endif()

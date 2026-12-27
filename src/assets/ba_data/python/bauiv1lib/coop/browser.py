@@ -434,7 +434,11 @@ class CoopBrowserWindow(bui.MainWindow):
         # whatnot.
         if (
             not self._doing_tournament_query
-            and (getattr(plus, 'community_online', False) or plus.cloud.connected)
+            and (
+                plus.get_v1_account_state() == 'signed_in'
+                if getattr(plus, 'community_online', False)
+                else plus.cloud.connected
+            )
             and (
                 self._last_tournament_query_time is None
                 or cur_time - self._last_tournament_query_time > 30.0

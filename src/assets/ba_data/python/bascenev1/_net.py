@@ -526,6 +526,24 @@ def connect_to_party(
     global _g_prejoin_task, _g_prejoin_target, _g_next_prejoin_id
     assert babase.in_logic_thread()
 
+    if getattr(babase.app.plus, 'community_offline', False):
+        import ipaddress
+
+        try:
+            ip = ipaddress.ip_address(address)
+            if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+                ip = ip.ipv4_mapped
+            networks = (
+                '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16',
+                '127.0.0.0/8', '169.254.0.0/16', '::1/128', 'fc00::/7', 'fe80::/10',
+            )
+            allowed = any(ip in ipaddress.ip_network(net) for net in networks)
+        except ValueError:
+            allowed = False
+        if not allowed:
+            babase.screenmessage('离线版只能加入局域网 IP 地址。', color=(1, 0.7, 0))
+            return False
+
     if _is_join_pending(address, port):
         netlog.debug(
             'Ignoring connect request for %s:%d; already joining it.',
@@ -633,7 +651,7 @@ async def resolve_asset_packages_with_dialog(
     try:
         await babase.app.assets.resolve(
             asset_packages,
-            allow_downloads=True,
+            allow_downloads=not getattr(babase.app.plus, 'community_offline', False),
             on_download_starting=ensure_dialog,
             on_progress=babase.make_progress_reporter(on_update),
             label='join content',
